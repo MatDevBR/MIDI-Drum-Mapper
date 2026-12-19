@@ -1,0 +1,311 @@
+{
+  "name": "Bateria's MidiDevice Bindings #2",
+  "device": "DDRUM",
+  "channel": 10,
+  "importedFrom": "Bateria's MidiDevice Bindings #2.yargbinds",
+  "actions": [
+    {
+      "name": "Kick",
+      "debounceMs": 5,
+      "controls": [
+        {
+          "note": 36,
+          "minVelocity": 35,
+          "debounceMs": 25,
+          "mode": "Press"
+        }
+      ]
+    },
+    {
+      "name": "Stomp",
+      "group": "Elite",
+      "debounceMs": 5,
+      "controls": []
+    },
+    {
+      "name": "Splash",
+      "group": "Elite",
+      "debounceMs": 5,
+      "controls": []
+    },
+    {
+      "name": "Snare",
+      "group": "Elite",
+      "debounceMs": 5,
+      "controls": []
+    },
+    {
+      "name": "ClosedHiHat",
+      "group": "Elite",
+      "debounceMs": 5,
+      "controls": [
+        {
+          "note": 42,
+          "minVelocity": 36,
+          "yargPressPoint": "0,2756",
+          "debounceMs": 25,
+          "mode": "Press"
+        }
+      ]
+    },
+    {
+      "name": "SizzleHiHat",
+      "group": "Elite",
+      "debounceMs": 5,
+      "controls": []
+    },
+    {
+      "name": "OpenHiHat",
+      "group": "Elite",
+      "debounceMs": 5,
+      "controls": [
+        {
+          "note": 46,
+          "minVelocity": 36,
+          "yargPressPoint": "0,2756",
+          "debounceMs": 25,
+          "mode": "Press"
+        }
+      ]
+    },
+    {
+      "name": "LeftCrash",
+      "group": "Elite",
+      "debounceMs": 5,
+      "controls": []
+    },
+    {
+      "name": "Tom1",
+      "group": "Elite",
+      "debounceMs": 5,
+      "controls": []
+    },
+    {
+      "name": "Tom2",
+      "group": "Elite",
+      "debounceMs": 5,
+      "controls": []
+    },
+    {
+      "name": "Tom3",
+      "group": "Elite",
+      "debounceMs": 5,
+      "controls": []
+    },
+    {
+      "name": "Ride",
+      "group": "Elite",
+      "debounceMs": 5,
+      "controls": []
+    },
+    {
+      "name": "RightCrash",
+      "group": "Elite",
+      "debounceMs": 5,
+      "controls": []
+    },
+    {
+      "name": "FourLaneRedDrum",
+      "group": "FourLane",
+      "debounceMs": 5,
+      "controls": [
+        {
+          "note": 38,
+          "minVelocity": 35,
+          "yargPressPoint": "0,2755905",
+          "debounceMs": 25,
+          "mode": "Press"
+        }
+      ]
+    },
+    {
+      "name": "FourLaneYellowDrum",
+      "group": "FourLane",
+      "debounceMs": 5,
+      "controls": [
+        {
+          "note": 50,
+          "minVelocity": 37,
+          "yargPressPoint": "0,2834646",
+          "debounceMs": 25,
+          "mode": "Press"
+        }
+      ]
+    },
+    {
+      "name": "FourLaneBlueDrum",
+      "group": "FourLane",
+      "debounceMs": 5,
+      "controls": [
+        {
+          "note": 47,
+          "minVelocity": 37,
+          "yargPressPoint": "0,2834646",
+          "debounceMs": 25,
+          "mode": "Press"
+        }
+      ]
+    },
+    {
+      "name": "FourLaneGreenDrum",
+      "group": "FourLane",
+      "debounceMs": 5,
+      "controls": [
+        {
+          "note": 43,
+          "minVelocity": 35,
+          "yargPressPoint": "0,2755905",
+          "debounceMs": 25,
+          "mode": "Press"
+        }
+      ]
+    },
+    {
+      "name": "FourLaneYellowCymbal",
+      "group": "FourLane",
+      "debounceMs": 5,
+      "controls": [
+        {
+          "note": 46,
+          "minVelocity": 35,
+          "yargPressPoint": "0,2755905",
+          "debounceMs": 25,
+          "mode": "Press"
+        },
+        {
+          "note": 42,
+          "minVelocity": 36,
+          "yargPressPoint": "0,2756",
+          "debounceMs": 25,
+          "mode": "Press"
+        }
+      ]
+    },
+    {
+      "name": "FourLaneBlueCymbal",
+      "group": "FourLane",
+      "debounceMs": 5,
+      "controls": [
+        {
+          "note": 51,
+          "minVelocity": 35,
+          "yargPressPoint": "0,2755905",
+          "debounceMs": 25,
+          "mode": "Press"
+        }
+      ]
+    },
+    {
+      "name": "FourLaneGreenCymbal",
+      "group": "FourLane",
+      "debounceMs": 5,
+      "controls": [
+        {
+          "note": 49,
+          "minVelocity": 35,
+          "yargPressPoint": "0,2755905",
+          "debounceMs": 25,
+          "mode": "Press"
+        }
+      ]
+    },
+    {
+      "name": "FiveLaneRedDrum",
+      "group": "FiveLane",
+      "debounceMs": 5,
+      "controls": [
+        {
+          "note": 38,
+          "minVelocity": 35,
+          "yargPressPoint": "0,2755905",
+          "debounceMs": 25,
+          "mode": "Press"
+        }
+      ]
+    },
+    {
+      "name": "FiveLaneBlueDrum",
+      "group": "FiveLane",
+      "debounceMs": 5,
+      "controls": [
+        {
+          "note": 47,
+          "minVelocity": 35,
+          "yargPressPoint": "0,2755905",
+          "debounceMs": 25,
+          "mode": "Press"
+        },
+        {
+          "note": 50,
+          "minVelocity": 35,
+          "yargPressPoint": "0,2755905",
+          "debounceMs": 25,
+          "mode": "Press"
+        }
+      ]
+    },
+    {
+      "name": "FiveLaneGreenDrum",
+      "group": "FiveLane",
+      "debounceMs": 5,
+      "controls": [
+        {
+          "note": 43,
+          "minVelocity": 35,
+          "yargPressPoint": "0,2755905",
+          "debounceMs": 25,
+          "mode": "Press"
+        }
+      ]
+    },
+    {
+      "name": "FiveLaneYellowCymbal",
+      "group": "FiveLane",
+      "debounceMs": 5,
+      "controls": [
+        {
+          "note": 46,
+          "minVelocity": 35,
+          "yargPressPoint": "0,2755905",
+          "debounceMs": 25,
+          "mode": "Press"
+        },
+        {
+          "note": 44,
+          "minVelocity": 35,
+          "yargPressPoint": "0,2755905",
+          "debounceMs": 25,
+          "mode": "Press"
+        },
+        {
+          "note": 42,
+          "minVelocity": 35,
+          "yargPressPoint": "0,2755905",
+          "debounceMs": 25,
+          "mode": "Press"
+        }
+      ]
+    },
+    {
+      "name": "FiveLaneOrangeCymbal",
+      "group": "FiveLane",
+      "debounceMs": 5,
+      "controls": [
+        {
+          "note": 51,
+          "minVelocity": 35,
+          "yargPressPoint": "0,2755905",
+          "debounceMs": 25,
+          "mode": "Press"
+        },
+        {
+          "note": 49,
+          "minVelocity": 35,
+          "yargPressPoint": "0,2755905",
+          "debounceMs": 25,
+          "mode": "Press"
+        }
+      ]
+    }
+  ]
+}

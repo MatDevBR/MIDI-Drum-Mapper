@@ -1,0 +1,259 @@
+{
+  "Name": "Bateria's MidiDevice Bindings #2",
+  "Description": "Automatically generated from <color=#2DD9FE>Bateria</color>'s custom bindings in an older version of YARG.",
+  "Version": 4,
+  "Mode": 7,
+  "Family": 5,
+  "Bindings": {
+    "Drums.Kick": {
+      "Parameters": {},
+      "Controls": [
+        {
+          "SourceLayout": "MidiDevice",
+          "ControlName": "note036",
+          "Parameters": {
+            "PressPoint": "0,007874016"
+          }
+        }
+      ]
+    },
+    "EliteDrums.Stomp": {
+      "Parameters": {},
+      "Controls": []
+    },
+    "EliteDrums.Splash": {
+      "Parameters": {},
+      "Controls": []
+    },
+    "EliteDrums.Snare": {
+      "Parameters": {},
+      "Controls": []
+    },
+    "EliteDrums.ClosedHiHat": {
+      "Parameters": {},
+      "Controls": [
+        {
+          "SourceLayout": "MidiDevice",
+          "ControlName": "note042",
+          "Parameters": {
+            "DebounceThreshold": "25",
+            "PressPoint": "0,2756"
+          }
+        }
+      ]
+    },
+    "EliteDrums.SizzleHiHat": {
+      "Parameters": {},
+      "Controls": []
+    },
+    "EliteDrums.OpenHiHat": {
+      "Parameters": {},
+      "Controls": [
+        {
+          "SourceLayout": "MidiDevice",
+          "ControlName": "note046",
+          "Parameters": {
+            "DebounceThreshold": "25",
+            "PressPoint": "0,2756"
+          }
+        }
+      ]
+    },
+    "EliteDrums.LeftCrash": {
+      "Parameters": {},
+      "Controls": []
+    },
+    "EliteDrums.Tom1": {
+      "Parameters": {},
+      "Controls": []
+    },
+    "EliteDrums.Tom2": {
+      "Parameters": {},
+      "Controls": []
+    },
+    "EliteDrums.Tom3": {
+      "Parameters": {},
+      "Controls": []
+    },
+    "EliteDrums.Ride": {
+      "Parameters": {},
+      "Controls": []
+    },
+    "EliteDrums.RightCrash": {
+      "Parameters": {},
+      "Controls": []
+    },
+    "EliteDrums.FourLaneRedDrum": {
+      "Parameters": {},
+      "Controls": [
+        {
+          "SourceLayout": "MidiDevice",
+          "ControlName": "note038",
+          "Parameters": {
+            "DebounceThreshold": "25",
+            "PressPoint": "0,2755905"
+          }
+        }
+      ]
+    },
+    "EliteDrums.FourLaneYellowDrum": {
+      "Parameters": {},
+      "Controls": [
+        {
+          "SourceLayout": "MidiDevice",
+          "ControlName": "note050",
+          "Parameters": {
+            "DebounceThreshold": "25",
+            "PressPoint": "0,2834646"
+          }
+        }
+      ]
+    },
+    "EliteDrums.FourLaneBlueDrum": {
+      "Parameters": {},
+      "Controls": [
+        {
+          "SourceLayout": "MidiDevice",
+          "ControlName": "note047",
+          "Parameters": {
+            "DebounceThreshold": "25",
+            "PressPoint": "0,2834646"
+          }
+        }
+      ]
+    },
+    "EliteDrums.FourLaneGreenDrum": {
+      "Parameters": {},
+      "Controls": [
+        {
+          "SourceLayout": "MidiDevice",
+          "ControlName": "note043",
+          "Parameters": {
+            "DebounceThreshold": "25",
+            "PressPoint": "0,2755905"
+          }
+        }
+      ]
+    },
+    "EliteDrums.FourLaneYellowCymbal": {
+      "Parameters": {},
+      "Controls": [
+        {
+          "SourceLayout": "MidiDevice",
+          "ControlName": "note046",
+          "Parameters": {
+            "DebounceThreshold": "25",
+            "PressPoint": "0,2755905"
+          }
+        },
+        {
+          "SourceLayout": "MidiDevice",
+          "ControlName": "note042",
+          "Parameters": {
+            "DebounceThreshold": "25",
+            "PressPoint": "0,2756"
+          }
+        }
+      ]
+    },
+    "EliteDrums.FourLaneBlueCymbal": {
+      "Parameters": {},
+      "Controls": [
+        {
+          "SourceLayout": "MidiDevice",
+          "ControlName": "note051",
+          "Parameters": {
+            "DebounceThreshold": "25",
+            "PressPoint": "0,2755905"
+          }
+        }
+      ]
+    },
+    "EliteDrums.FourLaneGreenCymbal": {
+      "Parameters": {},
+      "Controls": [
+        {
+          "SourceLayout": "MidiDevice",
+          "ControlName": "note049",
+          "Parameters": {
+            "DebounceThreshold": "25",
+            "PressPoint": "0,2755905"
+          }
+        }
+      ]
+    },
+    "EliteDrums.FiveLaneRedDrum": {
+      "Parameters": {},
+      "Controls": [
+        {
+          "SourceLayout": "MidiDevice",
+          "ControlName": "note038",
+          "Parameters": {
+            "DebounceThreshold": "25",
+            "PressPoint": "0,2755905"
+          }
+        }
+      ]
+    },
+    "EliteDrums.FiveLaneBlueDrum": {
+      "Parameters": {},
+      "Controls": [
+        {
+          "SourceLayout": "MidiDevice",
+          "ControlName": "note047",
+          "Parameters": {
+            "DebounceThreshold": "25",
+            "PressPoint": "0,2755905"
+          }
+        }
+      ]
+    },
+    "EliteDrums.FiveLaneGreenDrum": {
+      "Parameters": {},
+      "Controls": [
+        {
+          "SourceLayout": "MidiDevice",
+          "ControlName": "note043",
+          "Parameters": {
+            "DebounceThreshold": "25",
+            "PressPoint": "0,2755905"
+          }
+        }
+      ]
+    },
+    "EliteDrums.FiveLaneYellowCymbal": {
+      "Parameters": {},
+      "Controls": [
+        {
+          "SourceLayout": "MidiDevice",
+          "ControlName": "note046",
+          "Parameters": {
+            "DebounceThreshold": "25",
+            "PressPoint": "0,2755905"
+          }
+        },
+        {
+          "SourceLayout": "MidiDevice",
+          "ControlName": "note044",
+          "Parameters": {
+            "DebounceThreshold": "25",
+            "PressPoint": "0,2755905"
+          }
+        }
+      ]
+    },
+    "EliteDrums.FiveLaneOrangeCymbal": {
+      "Parameters": {},
+      "Controls": [
+        {
+          "SourceLayout": "MidiDevice",
+          "ControlName": "note051",
+          "Parameters": {
+            "DebounceThreshold": "25",
+            "PressPoint": "0,2755905"
+          }
+        }
+      ]
+    }
+  }
+}

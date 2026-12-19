@@ -1,0 +1,14 @@
+{
+  "name": "GHWoR 5-lane",
+  "drums": "../drums/ddrum.json",
+  "group": "FiveLane",
+  "holdMs": 25,
+  "keys": {
+    "Kick": "Space",
+    "FiveLaneRedDrum": "D",
+    "FiveLaneYellowCymbal": "F",
+    "FiveLaneBlueDrum": "J",
+    "FiveLaneOrangeCymbal": "K",
+    "FiveLaneGreenDrum": "L"
+  }
+}

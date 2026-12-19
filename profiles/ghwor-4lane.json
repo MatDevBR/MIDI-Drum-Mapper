@@ -1,0 +1,16 @@
+{
+  "name": "GHWoR 4-lane",
+  "drums": "../drums/ddrum.json",
+  "group": "FourLane",
+  "holdMs": 25,
+  "keys": {
+    "Kick": "Space",
+    "FourLaneRedDrum": "D",
+    "FourLaneYellowDrum": "F",
+    "FourLaneYellowCymbal": "F",
+    "FourLaneBlueDrum": "J",
+    "FourLaneBlueCymbal": "J",
+    "FourLaneGreenDrum": "K",
+    "FourLaneGreenCymbal": "K"
+  }
+}
