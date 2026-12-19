@@ -114,3 +114,22 @@ public class DrumKitTests
         finally { File.Delete(path); }
     }
 }
+
+public class StatsTests
+{
+    [Fact]
+    public void Reset_ZeroesCountersAndLatency()
+    {
+        var s = new Stats();
+        s.Count(HitResult.Hit);
+        s.Count(HitResult.Debounced);
+        Interlocked.Increment(ref s.SendFailures);
+        s.AddLatency(1000);
+        Assert.NotEqual("n/a", s.LatencyText());
+
+        s.Reset();
+
+        Assert.Equal(0, s.Hits + s.Debounced + s.SendFailures);
+        Assert.Equal("n/a", s.LatencyText());
+    }
+}

@@ -31,11 +31,27 @@ public sealed class Stats
         while (ticks > (max = Interlocked.Read(ref _latencyMax)) && Interlocked.CompareExchange(ref _latencyMax, ticks, max) != max) { }
     }
 
-    public override string ToString()
+    /// <summary>MIDI callback to SendInput return, e.g. "avg 759 us, max 6386 us"; "n/a" before the first key.</summary>
+    public string LatencyText()
     {
         long n = Interlocked.Read(ref _latencyCount);
         double us = 1_000_000.0 / Stopwatch.Frequency;
-        string lat = n == 0 ? "n/a" : $"avg {Interlocked.Read(ref _latencyTicks) * us / n:F0} us, max {Interlocked.Read(ref _latencyMax) * us:F0} us";
+        return n == 0 ? "n/a" : $"avg {Interlocked.Read(ref _latencyTicks) * us / n:F0} us, max {Interlocked.Read(ref _latencyMax) * us:F0} us";
+    }
+
+    /// <summary>Zeroes every counter. A count racing with it may land before or after the reset.</summary>
+    public void Reset()
+    {
+        Interlocked.Exchange(ref Received, 0); Interlocked.Exchange(ref Hits, 0); Interlocked.Exchange(ref Releases, 0);
+        Interlocked.Exchange(ref BelowVelocity, 0); Interlocked.Exchange(ref Debounced, 0); Interlocked.Exchange(ref ActionGate, 0);
+        Interlocked.Exchange(ref NoEdge, 0); Interlocked.Exchange(ref Unmapped, 0); Interlocked.Exchange(ref KeysDown, 0);
+        Interlocked.Exchange(ref KeysUp, 0); Interlocked.Exchange(ref Conflicts, 0); Interlocked.Exchange(ref SendFailures, 0);
+        Interlocked.Exchange(ref _latencyTicks, 0); Interlocked.Exchange(ref _latencyMax, 0); Interlocked.Exchange(ref _latencyCount, 0);
+    }
+
+    public override string ToString()
+    {
+        string lat = LatencyText();
         return $"MIDI events {Received} | hits {Hits} | releases {Releases} | rejected: velocity {BelowVelocity}, debounce {Debounced}, " +
                $"lane gate {ActionGate}, no-edge {NoEdge} | unmapped {Unmapped}\n" +
                $"keys down {KeysDown}, up {KeysUp} | conflicts {Conflicts} | send failures {SendFailures} | MIDI->SendInput {lat}";

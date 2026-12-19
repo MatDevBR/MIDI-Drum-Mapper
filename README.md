@@ -84,9 +84,21 @@ One card per lane of the profile's group (plus the kick), like YARG's binding pa
 - **OUTPUT ON/OFF**: keys are sent only while it is on. **Ctrl+Shift+F12** toggles it from any window, the game
   included. Off releases every key the mapper holds.
 - **Hold − / +**: how long each key stays down.
-- **● Record session**: saves every MIDI message and its result to `sessions/<date-time>.csv`.
 - **Save**: writes the drum kit (`drums/ddrum.json`) and the profile. Edits apply immediately, before saving; closing
   with unsaved edits asks first.
+- **Drum kit drawing** (above the cards): each piece shows the lanes and keys its notes feed, and lights on a strike:
+  lane colour on a hit, red when it was rejected, grey when the note is not mapped. Pieces are found by General MIDI
+  note (38 snare, 42/46 hi-hat, 44 pedal, 49 crash, 51 ride, 48/50, 45/47, 41/43 toms, 36 kick); any other note
+  lights **Other**.
+
+The menu on the left has two more pages:
+
+- **Monitor**: the last 500 MIDI messages (time, channel, type, note, velocity) and what each lane did with them,
+  with the key sent. **Pause** and **Clear**.
+- **Diagnostics**: counters (hits, rejections by reason, unmapped, keys, conflicts, send failures), the latency from
+  MIDI to key, the log, **● Record session** (saves every MIDI message and its result to
+  `sessions/<date-time>.csv`; a red **● REC** shows in the top bar while it runs), **Open sessions folder** and
+  **Reset counters**.
 
 ### Terminal mode
 

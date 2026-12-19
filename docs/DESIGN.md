@@ -35,7 +35,11 @@ src/MidiDrumMapper.Core   net8.0, sem código Windows, sem dependências. Totalm
   SessionRecord           formato CSV das sessões gravadas (--record) e leitura para replay
 src/MidiDrumMapper        app net8.0-windows (console + WPF no mesmo executável)
   Session                 uma execução: kit + perfil, entrada MIDI, saída de teclas, gravação
-  MappingWindow           tela de mapeamento estilo YARG (WPF sem XAML)
+  MappingWindow           janela: barra do topo, menu lateral, cartões de mapeamento estilo YARG (WPF sem XAML)
+  DrumKitView             desenho da bateria (notas General MIDI), acende a cada golpe
+  MonitorView             MIDI Monitor: últimas 500 mensagens e o resultado de cada uma
+  DiagnosticsView         contadores, latência, log, gravação de sessão
+  Theme                   cores e fábricas de controles compartilhadas
   MidiSource              MidiIn do NAudio, reconexão pelo nome, filtro de canal
   KeyOutput               thread de saída + SendInput
   Hotkey                  atalho global Ctrl+Shift+F12
@@ -163,7 +167,7 @@ no `DrumProcessor`.
 ## Checklist da Fase 3 (com a bateria real)
 
 Faça os testes 1 a 5 na tela de mapeamento com `--dry-run`: cada golpe aparece no cartão da lane como HIT ou com
-o motivo da rejeição. Depois, saída real no jogo. Use **● Record session** (um arquivo por teste, em `sessions/`) e
+o motivo da rejeição. Depois, saída real no jogo. Use **● Record session** (página Diagnostics) (um arquivo por teste, em `sessions/`) e
 anote o que você tocou: "8 batidas", "perdi uma nota em 1:20". O CSV guarda cada mensagem MIDI, seu resultado e os
 contadores finais, então uma batida perdida ou duplicada pode ser encontrada e reproduzida como teste.
 

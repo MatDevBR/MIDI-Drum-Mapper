@@ -5,8 +5,12 @@ using MidiDrumMapper.Core;
 
 namespace MidiDrumMapper;
 
-/// <summary>A note message as the UI sees it: raw note/velocity plus what each bound action made of it.</summary>
-readonly record struct UiEvent(int Note, int Velocity, Outcome[] Outcomes);
+/// <summary>A MIDI message as the UI sees it, what each bound action made of it, and the key each hit sent (else null).</summary>
+readonly record struct UiEvent(MidiMsg Msg, Outcome[] Outcomes, string?[] Keys)
+{
+    public int Note => Msg.Data1;
+    public int Velocity => Msg.Velocity;
+}
 
 /// <summary>
 /// One running mapper: game profile + drum kit, MIDI in, key out, recording. Shared by the console and the window.
@@ -31,6 +35,8 @@ sealed class Session : IDisposable
     public bool OutputEnabled => _output.Enabled;
     public int HoldMs => _output.HoldMs;
     public string? RecordingPath { get; private set; }
+    /// <summary>Stopwatch timestamp when the session started (time origin of the MIDI Monitor).</summary>
+    public long StartTicks { get; } = Stopwatch.GetTimestamp();
 
     private readonly KeyOutput _output;
     private readonly Hotkey _hotkey;
@@ -88,13 +94,15 @@ sealed class Session : IDisposable
         var recorder = _recorder;
         if (!m.IsNote)
         {
+            if (UiAttached) UiEvents.Enqueue(new UiEvent(m, [], []));
             if (recorder is not null) Record(m, "", "NonNote", "");
             return;
         }
 
         var map = _map; // read once: Apply may swap it from the UI thread
         var outcomes = map.Processor.Process(m.Data1, m.Velocity, Ms(m.Ticks));
-        if (UiAttached) UiEvents.Enqueue(new UiEvent(m.Data1, m.Velocity, outcomes.ToArray()));
+        if (UiAttached)
+            UiEvents.Enqueue(new UiEvent(m, outcomes.ToArray(), outcomes.Select(o => o.Result == HitResult.Hit && map.Keys.TryGetValue(o.Action, out var k) ? KeyNames.Name(k) : null).ToArray()));
         if (outcomes.Count == 0)
         {
             Interlocked.Increment(ref Stats.Unmapped);

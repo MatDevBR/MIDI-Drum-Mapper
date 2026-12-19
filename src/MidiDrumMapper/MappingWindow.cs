@@ -1,6 +1,5 @@
 using System.ComponentModel;
 using System.Globalization;
-using System.Text.RegularExpressions;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
@@ -8,6 +7,7 @@ using System.Windows.Media;
 using System.Windows.Shapes;
 using System.Windows.Threading;
 using MidiDrumMapper.Core;
+using static MidiDrumMapper.Theme;
 
 namespace MidiDrumMapper;
 
@@ -16,7 +16,7 @@ namespace MidiDrumMapper;
 /// min velocity and debounce per note. Edits apply live; Save writes the drum kit and the game profile.
 /// Code-only WPF (no XAML) on its own STA thread.
 /// </summary>
-sealed partial class MappingWindow : Window
+sealed class MappingWindow : Window
 {
     /// <summary>Shows the window until it closes. Returns the profile the user switched to, or null.</summary>
     public static string? Run(Session session) => OnSta(() =>
@@ -41,8 +41,6 @@ sealed partial class MappingWindow : Window
         return result;
     }
 
-    private static readonly Brush Bg = Hex("#0A1421"), Card = Hex("#0E1D2E"), Header = Hex("#123A63"), Edge = Hex("#1B3350"),
-        Accent = Hex("#35C6F4"), Fg = Brushes.White, Dim = Hex("#8FA3B8"), Good = Hex("#2ECC71"), Bad = Hex("#E74C3C"), Off = Hex("#7A1F1F");
     private const double BarWidth = 220;
 
     private sealed class NoteRow
@@ -58,7 +56,11 @@ sealed partial class MappingWindow : Window
     private readonly StackPanel _cards = new();
     private readonly TextBlock _device = T("", 14), _lastMidi = T("Last MIDI: -", 13, Dim), _stats = T("", 12, Dim),
         _hold = T("", 14), _status = T("", 13, Accent);
-    private readonly Button _output, _record, _save;
+    private readonly Button _output, _save;
+    private readonly DrumKitView _kit = new() { Height = 210, Margin = new Thickness(8, 4, 8, 6) };
+    private readonly MonitorView _monitor;
+    private readonly DiagnosticsView _diag;
+    private readonly Border _rec = new() { Background = Hex("#B71C1C"), CornerRadius = new CornerRadius(4), Padding = new Thickness(6, 2, 6, 2), Visibility = Visibility.Collapsed, Child = T("● REC", 12, Brushes.White, bold: true) };
     private readonly Dictionary<(string Action, int Note), NoteRow> _rows = [];
     private (string Action, int? Replace)? _learn;
     private bool _dirty;
@@ -72,13 +74,14 @@ sealed partial class MappingWindow : Window
         _s = s;
         _s.UiAttached = true;
         Title = "MIDI Drum Mapper";
-        Width = 760; Height = 900; MinWidth = 640;
+        Width = 940; Height = 900; MinWidth = 760;
         Background = Bg;
         FontFamily = new FontFamily("Segoe UI");
 
         _output = Btn("", (_, _) => _s.Toggle(), 150);
         _output.FontWeight = FontWeights.Bold;
-        _record = Btn("● Record session", (_, _) => ToggleRecording(), 150);
+        _monitor = new MonitorView(_s.StartTicks);
+        _diag = new DiagnosticsView(_s);
         _save = Btn("Save", (_, _) => Save(), 90);
 
         var top = new WrapPanel { Margin = new Thickness(12, 10, 12, 4) };
@@ -105,8 +108,8 @@ sealed partial class MappingWindow : Window
         bar.Children.Add(Pad(Btn("−", (_, _) => { _s.SetHold(_s.HoldMs - 1); _dirty = true; }, 32), right: 2));
         bar.Children.Add(Pad(_hold, right: 2));
         bar.Children.Add(Pad(Btn("+", (_, _) => { _s.SetHold(_s.HoldMs + 1); _dirty = true; }, 32)));
-        bar.Children.Add(Pad(_record));
-        bar.Children.Add(Pad(_save));
+        bar.Children.Add(Pad(_save, right: 12));
+        bar.Children.Add(Pad(_rec));
 
         var head = new StackPanel();
         head.Children.Add(top);
@@ -115,12 +118,36 @@ sealed partial class MappingWindow : Window
         head.Children.Add(Pad(_status, left: 14));
         var foot = Pad(_stats, left: 14);
 
+        // Pages stay alive and are only hidden, so the monitor and the log keep filling in the background.
+        var mapping = new DockPanel();
+        DockPanel.SetDock(_kit, Dock.Top);
+        mapping.Children.Add(_kit);
+        mapping.Children.Add(new ScrollViewer { Content = _cards, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, Margin = new Thickness(8, 4, 8, 4) });
+        var pages = new Grid { Children = { mapping, _monitor, _diag } };
+        var menu = new StackPanel { Width = 130, Margin = new Thickness(8, 8, 0, 8) };
+        var buttons = new List<Button>();
+        foreach (var (name, page) in new (string, FrameworkElement)[] { ("Mapping", mapping), ("Monitor", _monitor), ("Diagnostics", _diag) })
+        {
+            var b = Pad(Btn(name, (_, _) => { }, 120), bottom: 6);
+            b.Height = 36;
+            b.Click += (_, _) =>
+            {
+                foreach (FrameworkElement p in pages.Children) p.Visibility = p == page ? Visibility.Visible : Visibility.Collapsed;
+                foreach (var other in buttons) { other.Background = other == b ? Accent : Header; other.Foreground = other == b ? Bg : Fg; }
+            };
+            buttons.Add(b);
+            menu.Children.Add(b);
+        }
+        buttons[0].RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent));
+
         var root = new DockPanel();
         DockPanel.SetDock(head, Dock.Top);
         DockPanel.SetDock(foot, Dock.Bottom);
+        DockPanel.SetDock(menu, Dock.Left);
         root.Children.Add(head);
         root.Children.Add(foot);
-        root.Children.Add(new ScrollViewer { Content = _cards, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, Margin = new Thickness(8, 4, 8, 4) });
+        root.Children.Add(menu);
+        root.Children.Add(pages);
         Content = root;
 
         BuildCards();
@@ -137,6 +164,7 @@ sealed partial class MappingWindow : Window
         var order = _s.Profile.Keys.Keys.ToList();
         foreach (var a in _s.Actions.OrderBy(a => order.IndexOf(a.Name) is var i && i < 0 ? int.MaxValue : i))
             _cards.Children.Add(ActionCard(a));
+        _kit.SetMapping(_s.Actions, _s.Profile.Keys);
     }
 
     private UIElement ActionCard(ActionBinding a)
@@ -288,6 +316,7 @@ sealed partial class MappingWindow : Window
             _s.Apply();
             box.BorderBrush = Accent;
             _dirty = true;
+            _kit.SetMapping(_s.Actions, _s.Profile.Keys);
         }
         catch (InvalidDataException ex)
         {
@@ -295,18 +324,6 @@ sealed partial class MappingWindow : Window
             box.BorderBrush = Bad;
             _status.Text = ex.Message;
         }
-    }
-
-    private void ToggleRecording()
-    {
-        try
-        {
-            if (_s.RecordingPath is not null) { _s.StopRecording(); return; }
-            string dir = System.IO.Path.Combine(System.IO.Path.GetDirectoryName(_s.Profile.FilePath)!, "..", "sessions");
-            Directory.CreateDirectory(dir);
-            _s.StartRecording(System.IO.Path.Combine(dir, $"{DateTime.Now:yyyyMMdd-HHmmss}.csv"));
-        }
-        catch (IOException ex) { _status.Text = ex.Message; }
     }
 
     // ---------- profile and MIDI input ----------
@@ -398,11 +415,13 @@ sealed partial class MappingWindow : Window
     private void Tick()
     {
         _s.Pump();
-        while (_s.LogLines.TryDequeue(out var line)) { Console.WriteLine(line); _status.Text = line; }
+        while (_s.LogLines.TryDequeue(out var line)) { Console.WriteLine(line); _status.Text = line; _diag.AddLog(line); }
 
         while (_s.UiEvents.TryDequeue(out var ev))
         {
-            if (ev.Velocity == 0) continue; // releases: nothing to show
+            _monitor.Add(ev);
+            if (!ev.Msg.IsNote || ev.Velocity == 0) continue; // releases and CC: monitor only
+            _kit.Show(ev);
             string where = ev.Outcomes.Length == 0 ? "not mapped" : string.Join(", ", ev.Outcomes.Select(o => $"{Friendly(o.Action)}: {o.Result}"));
             _lastMidi.Text = $"Last MIDI: note {ev.Note} ({Velocity.NoteName(ev.Note)})  v{ev.Velocity}  →  {where}";
             if (_learn is not null) { Learn(ev.Note); continue; }
@@ -433,6 +452,7 @@ sealed partial class MappingWindow : Window
             row.Dot.Opacity = 1 - 0.75 * fade;
             row.Bar.Opacity = 1 - 0.6 * fade;
         }
+        _kit.Fade(now);
 
         bool on = _s.OutputEnabled;
         _output.Content = on ? "OUTPUT ON" : "OUTPUT OFF";
@@ -441,47 +461,8 @@ sealed partial class MappingWindow : Window
         _device.Text = _s.Midi.IsOpen ? $"● {_s.Midi.DeviceName}  ·  ch {_s.Kit.Channel?.ToString() ?? "all"}" : "○ waiting for the MIDI device...";
         _device.Foreground = _s.Midi.IsOpen ? Good : Bad;
         _hold.Text = $"{_s.HoldMs} ms";
-        _record.Content = _s.RecordingPath is null ? "● Record session" : "■ Stop recording";
-        if ((now - _lastStats).TotalMilliseconds > 250) { _stats.Text = _s.Stats.ToString(); _lastStats = now; }
+        _rec.Visibility = _s.RecordingPath is null ? Visibility.Collapsed : Visibility.Visible;
+        if ((now - _lastStats).TotalMilliseconds > 250) { _stats.Text = _s.Stats.ToString(); _diag.Refresh(); _lastStats = now; }
     }
 
-    // ---------- helpers ----------
-
-    [GeneratedRegex("(?<=[a-z0-9])(?=[A-Z])")]
-    private static partial Regex CamelSplit();
-
-    /// <summary>FiveLaneRedDrum → 5-LANE RED DRUM.</summary>
-    private static string Friendly(string action) =>
-        CamelSplit().Replace(action, " ").Replace("Five Lane", "5-Lane").Replace("Four Lane", "4-Lane").ToUpperInvariant();
-
-    private static Brush LaneColor(string action) =>
-        action.Contains("Red") ? Hex("#E53935") : action.Contains("Yellow") ? Hex("#FDD835") : action.Contains("Blue") ? Hex("#1E88E5")
-        : action.Contains("Orange") ? Hex("#FB8C00") : action.Contains("Green") ? Hex("#43A047") : action == "Kick" ? Hex("#8E24AA") : Dim;
-
-    // Frozen: the static brushes are shared by windows on different threads (one window per profile).
-    private static SolidColorBrush Hex(string hex)
-    {
-        var brush = new SolidColorBrush((Color)ColorConverter.ConvertFromString(hex));
-        brush.Freeze();
-        return brush;
-    }
-
-    private static TextBlock T(string text, double size, Brush? color = null, bool bold = false) =>
-        new() { Text = text, FontSize = size, Foreground = color ?? Fg, FontWeight = bold ? FontWeights.Bold : FontWeights.Normal, VerticalAlignment = VerticalAlignment.Center };
-
-    private static Button Btn(string text, RoutedEventHandler click, double width, Brush? bg = null)
-    {
-        var b = new Button { Content = text, MinWidth = width, Height = 30, Padding = new Thickness(8, 0, 8, 0), FontSize = 13, Foreground = Fg, Background = bg ?? Header, BorderBrush = Accent, Cursor = Cursors.Hand };
-        b.Click += click;
-        return b;
-    }
-
-    private static ComboBox Combo(double width) =>
-        new() { Width = width, Height = 28, FontSize = 13, VerticalContentAlignment = VerticalAlignment.Center };
-
-    private static T2 Pad<T2>(T2 e, double left = 0, double top = 0, double right = 8, double bottom = 0) where T2 : FrameworkElement
-    {
-        e.Margin = new Thickness(left, top, right, bottom);
-        return e;
-    }
 }
