@@ -31,7 +31,7 @@ teclado. Só Windows.
 2. **Abrir**: dois cliques no `MidiDrumMapper.exe`. Na primeira vez ele pede um perfil de jogo (por exemplo
    `profiles\ghwor-5lane.json`). Das próximas vezes abre direto o último perfil usado.
 3. **Conferir a bateria**: em **MIDI**, escolha o seu módulo (por exemplo `DDRUM`) e o canal (bateria = canal 10).
-   Bata nos pads: as peças do desenho acendem e os cartões mostram **HIT**.
+   Bata nos pads: as peças do desenho acendem e as linhas das lanes mostram **HIT**.
 4. **Ligar a saída**: clique em **OUTPUT OFF** (vira **OUTPUT ON**) ou aperte **Ctrl+Shift+F12**. O atalho funciona
    de qualquer janela, inclusive de dentro do jogo. A saída sempre começa desligada.
 5. **Jogar**: abra o jogo e deixe a janela dele em foco. As teclas vão para a janela que estiver em foco.
@@ -47,12 +47,14 @@ teclado. Só Windows.
 - **Save**: grava a bateria (`drums/ddrum.json`) e o perfil. As mudanças já valem antes de salvar; ao fechar com
   mudanças não salvas, ele pergunta.
 - **● REC** (vermelho): aparece enquanto uma sessão está sendo gravada (ver Diagnostics).
-- **Last MIDI**: a última batida recebida, a nota e para onde ela foi. Embaixo, a última mensagem do programa.
-- No rodapé: os contadores resumidos.
+- No rodapé: à esquerda, a última mensagem do programa; à direita, os contadores resumidos (o detalhe fica no
+  Diagnostics).
 
 ### Mapping
 
 ![Mapping](docs/images/mapping.png)
+
+**Last MIDI**: a última batida recebida, a nota e para onde ela foi.
 
 **Desenho da bateria**: cada peça mostra a lane e a tecla em que está mapeada (por exemplo `RED DRUM · D`) e a última
 nota e força recebidas. A peça acende a cada batida:
@@ -61,17 +63,20 @@ nota e força recebidas. A peça acende a cada batida:
 - em vermelho quando a batida foi descartada (fraca, debounce…);
 - em cinza quando a nota não está mapeada.
 
+Peças sem nota mapeada aparecem tracejadas, com "not mapped".
+
 As peças são reconhecidas pelas notas padrão General MIDI (38 caixa, 42/46 chimbal, 44 pedal do chimbal, 49 ataque,
 51 condução, 48/50 e 45/47 tons, 41/43 surdo, 36 bumbo). Qualquer outra nota acende **Other**.
 
-**Cartões**: um por lane do perfil (mais o bumbo), como a tela de bindings do YARG.
+**Lanes**: um bloco por lane do perfil (mais o bumbo), com a cor da lane na borda, como a tela de bindings do YARG.
+Cada nota da lane é uma linha.
 
 - **Key**: a tecla que a lane aperta (`A`-`Z`, `Space`, `Backspace`, `D0`-`D9`, `F1`…). Vazio = nenhuma tecla.
-- **+ Add (hit a pad)**: o próximo pad que você bater entra na lane. **● Re-learn** troca a nota do mesmo jeito.
+- **+ Add note**: o próximo pad que você bater entra na lane. **Re-learn** troca a nota do mesmo jeito.
   **Delete** remove a nota. Esc cancela.
-- **Current value**: a barra mostra a força da última batida; a marca branca é o mínimo. Ao lado, o que o programa
-  fez: **HIT** (verde) ou o motivo em vermelho: `weak: 28 < 35` (fraca), `debounce`, `lane gate (5 ms)`,
-  `no release since last hit`.
+- **Força da última batida**: a barra mostra a força; a marca é o mínimo. Ao lado, o que o programa fez: **HIT**
+  (verde), `weak: 28 < 35` (fraca, em vermelho) ou, em amarelo, `debounce`, `lane gate (5 ms)`,
+  `no release since last hit`. Antes da primeira batida aparece `no hit yet`.
 - **Min velocity** (1-127): força mínima para a batida contar. Ao lado, o valor original do YARG.
 - **Debounce (ms)**: tempo em que uma segunda batida no mesmo pad é ignorada.
 
@@ -80,8 +85,10 @@ As peças são reconhecidas pelas notas padrão General MIDI (38 caixa, 42/46 ch
 ![Monitor](docs/images/monitor.png)
 
 Lista as últimas 500 mensagens MIDI: tempo, canal, tipo, nota, força e o resultado de cada lane, com a tecla enviada
-(`Hit → F`), ou o motivo do descarte (`BelowVelocity` = fraca), ou `Release` (o "soltou" do pad, que não aperta
-nada). **Pause** congela a lista e conta quantas chegaram enquanto isso. **Clear** limpa.
+(`HIT → F`, verde), ou o motivo do descarte (`too weak` em vermelho; `debounce`, `lane gate`, `no release` em
+amarelo), ou `release` (o "soltou" do pad, que não aperta nada). A lista acompanha as mensagens novas só enquanto
+você está no fim dela; rolando para cima, as linhas ficam paradas. **Pause** congela a lista e conta quantas chegaram
+enquanto isso. **Clear** limpa.
 
 ### Diagnostics
 
