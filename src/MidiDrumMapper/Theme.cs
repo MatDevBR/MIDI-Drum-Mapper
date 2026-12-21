@@ -6,14 +6,34 @@ using System.Windows.Media;
 
 namespace MidiDrumMapper;
 
-/// <summary>Colours and small control factories shared by the window and its pages (code-only WPF).</summary>
+/// <summary>
+/// Design tokens and small control factories shared by the window and its pages (code-only WPF).
+/// Single source of the palette: Theme.Styles.cs builds the control templates from these brushes.
+/// See docs/design/DESIGN_SYSTEM.md.
+/// </summary>
 static partial class Theme
 {
-    public static readonly Brush Bg = Hex("#0A1421"), Card = Hex("#0E1D2E"), Header = Hex("#123A63"), Edge = Hex("#1B3350"),
-        Accent = Hex("#35C6F4"), Fg = Brushes.White, Dim = Hex("#8FA3B8"), Good = Hex("#2ECC71"), Bad = Hex("#E74C3C"),
-        Off = Hex("#7A1F1F"), Gold = Hex("#C9A227");
+    // Graphite neutrals, darkest to lightest.
+    public static readonly SolidColorBrush Bg = Hex("#121315"), Surface1 = Hex("#18191C"), Surface2 = Hex("#1F2024"), Surface3 = Hex("#2A2C31"),
+        Divider = Hex("#2E3036"), DividerStrong = Hex("#41444C"),
+        Fg = Hex("#E6E7EA"), Fg2 = Hex("#A2A6AF"), Muted = Hex("#8A8E97"); // Muted: 5.35:1 on Surface1, 4.96:1 on Surface2 (text >= 4.5:1)
 
-    public static readonly FontFamily Mono = new("Consolas");
+    // Colour only where it means state.
+    public static readonly SolidColorBrush Accent = Hex("#4CC2E8"), Good = Hex("#3DD68C"), Bad = Hex("#F0524F"), Warn = Hex("#E8B23A"), Rec = Hex("#E5484D"),
+        OutputOn = Hex("#2FB36A"), OutputOnFg = Hex("#0B1A10"), OutputOff = Hex("#2A1D1F"), OutputOffLine = Hex("#5A2A2C"), OutputOffFg = Hex("#E9A9A7"),
+        Bronze = Hex("#8A7443");
+
+    // Alias kept for DrumKitView.
+    public static readonly SolidColorBrush Dim = Fg2;
+
+    public static readonly FontFamily Ui = new("Segoe UI Variable Text, Segoe UI"), Mono = new("Cascadia Mono, Consolas");
+
+    /// <summary>"0".."127": MIDI values as text without allocating on every event.</summary>
+    public static readonly string[] Numbers = Enumerable.Range(0, 128).Select(i => i.ToString(System.Globalization.CultureInfo.InvariantCulture)).ToArray();
+
+    // Cached: LaneColor runs on every strike.
+    private static readonly SolidColorBrush LaneRed = Hex("#E53935"), LaneYellow = Hex("#FDD835"), LaneBlue = Hex("#1E88E5"),
+        LaneOrange = Hex("#FB8C00"), LaneGreen = Hex("#43A047"), LaneKick = Hex("#A64BD1");
 
     [GeneratedRegex("(?<=[a-z0-9])(?=[A-Z])")]
     private static partial Regex CamelSplit();
@@ -23,8 +43,8 @@ static partial class Theme
         CamelSplit().Replace(action, " ").Replace("Five Lane", "5-Lane").Replace("Four Lane", "4-Lane").ToUpperInvariant();
 
     public static Brush LaneColor(string action) =>
-        action.Contains("Red") ? Hex("#E53935") : action.Contains("Yellow") ? Hex("#FDD835") : action.Contains("Blue") ? Hex("#1E88E5")
-        : action.Contains("Orange") ? Hex("#FB8C00") : action.Contains("Green") ? Hex("#43A047") : action == "Kick" ? Hex("#8E24AA") : Dim;
+        action.Contains("Red") ? LaneRed : action.Contains("Yellow") ? LaneYellow : action.Contains("Blue") ? LaneBlue
+        : action.Contains("Orange") ? LaneOrange : action.Contains("Green") ? LaneGreen : action == "Kick" ? LaneKick : Fg2;
 
     // Frozen: the static brushes are shared by windows on different threads (one window per profile).
     public static SolidColorBrush Hex(string hex)
@@ -34,18 +54,21 @@ static partial class Theme
         return brush;
     }
 
+    /// <summary>Bold means SemiBold: the type scale uses only 400 and 600.</summary>
     public static TextBlock T(string text, double size, Brush? color = null, bool bold = false) =>
-        new() { Text = text, FontSize = size, Foreground = color ?? Fg, FontWeight = bold ? FontWeights.Bold : FontWeights.Normal, VerticalAlignment = VerticalAlignment.Center };
+        new() { Text = text, FontSize = size, Foreground = color ?? Fg, FontWeight = bold ? FontWeights.SemiBold : FontWeights.Normal, VerticalAlignment = VerticalAlignment.Center };
 
-    public static Button Btn(string text, RoutedEventHandler click, double width, Brush? bg = null)
+    /// <summary>Button with the window's implicit style; variant = a style key from Theme.Styles.cs (Primary, Ghost, Danger).</summary>
+    public static Button Btn(string text, RoutedEventHandler click, double width, Brush? bg = null, string? variant = null)
     {
-        var b = new Button { Content = text, MinWidth = width, Height = 30, Padding = new Thickness(8, 0, 8, 0), FontSize = 13, Foreground = Fg, Background = bg ?? Header, BorderBrush = Accent, Cursor = Cursors.Hand };
+        var b = new Button { Content = text, MinWidth = width, Cursor = Cursors.Hand };
+        if (bg is not null) b.Background = bg;
+        if (variant is not null) b.SetResourceReference(FrameworkElement.StyleProperty, variant);
         b.Click += click;
         return b;
     }
 
-    public static ComboBox Combo(double width) =>
-        new() { Width = width, Height = 28, FontSize = 13, VerticalContentAlignment = VerticalAlignment.Center };
+    public static ComboBox Combo(double width) => new() { Width = width };
 
     public static T2 Pad<T2>(T2 e, double left = 0, double top = 0, double right = 8, double bottom = 0) where T2 : FrameworkElement
     {
