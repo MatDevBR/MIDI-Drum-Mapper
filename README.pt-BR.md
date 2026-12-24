@@ -41,6 +41,8 @@ Jogados pelo autor no Windows 11, em ports para PC recompilados pela comunidade:
 | Guitar Hero: Metallica | Guitar Hero — 5 Lanes |
 | Rock Band 2 | Rock Band — 4 Lanes |
 
+O modo **Guitar Hero — 4 Lanes** também foi testado e funciona.
+
 ### Podem funcionar, sem teste
 
 - **Ports recompilados de Guitar Hero: Smash Hits, Guitar Hero: Van Halen e Band Hero.** Eles
@@ -104,7 +106,6 @@ perfis, o ajuste fino e a solução de problemas.
 
 ### Limites atuais
 
-- **Guitar Hero — 4 Lanes** ainda não foi testado em um jogo.
 - **Star Power** funciona em Guitar Hero — 5 Lanes batendo nos pratos amarelo e laranja juntos. Também dá para ligar um pad só para
   Star Power ou Overdrive, mas isso ainda não foi testado em um jogo.
 - **Rock Band — Pro Drums** aparece no programa, mas ainda não pode ser escolhido.
