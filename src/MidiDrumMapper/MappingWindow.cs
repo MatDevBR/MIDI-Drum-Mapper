@@ -461,7 +461,10 @@ sealed class MappingWindow : Window
             tabs.Children.Add(tab);
         }
         ((RadioButton)tabs.Children[0]).IsChecked = true;
-        var tabBar = new Border { BorderBrush = Divider, BorderThickness = new Thickness(0, 0, 0, 1), Child = new DockPanel { Children = { DockRight(layoutTag), tabs } } };
+        // Back to the page tab, not the button: with the output on, the next kick (Space) would open the window again.
+        var support = SupportWindow.Entry(() => { new SupportWindow(this).ShowDialog(); tabs.Children.OfType<RadioButton>().First(t => t.IsChecked == true).Focus(); });
+        // Tab follows the visual order from the tabs to Support Project.
+        var tabBar = new Border { BorderBrush = Divider, BorderThickness = new Thickness(0, 0, 0, 1), Child = new DockPanel { LastChildFill = false, Children = { DockLeft(tabs), DockRight(support), DockRight(layoutTag) } } };
 
         // ---------- status bar: last status or log line | counters ----------
         var statusGrid = new Grid { Height = 26 };

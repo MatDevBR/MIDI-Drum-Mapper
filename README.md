@@ -129,6 +129,9 @@ trocar (**Move**) ou tocar as duas (**Also link**).
 
   ![Diagnostics](docs/images/diagnostics.png)
 
+- **♡ Support Project**: mostra como apoiar o projeto pelo [GitHub Sponsors](https://github.com/sponsors/MatDevBR), se você
+  quiser. O programa é gratuito e completo com ou sem contribuição, e essa janela nunca abre sozinha.
+
 ## Compatibilidade
 
 | Jogo | Modo | Situação |
