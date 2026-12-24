@@ -26,6 +26,9 @@ $iscc = @((Get-Command ISCC.exe -ErrorAction SilentlyContinue).Source,
 if (-not $iscc) { throw 'Inno Setup 7 not found: winget install --id JRSoftware.InnoSetup.7 -e' }
 
 if (Test-Path $out) { Remove-Item $out -Recurse -Force }
+# Without this, MidiDrumMapper.Core.dll carries the path of this folder. Clean first: a dll built earlier would be used as it is.
+$env:DebugType = 'none'
+Invoke-Checked dotnet @('clean', (Join-Path $root 'MidiDrumMapper.sln'), '-c', 'Release', '-v', 'quiet')
 Invoke-Checked dotnet @('test', (Join-Path $root 'MidiDrumMapper.sln'), '-c', 'Release')
 
 $publish = Join-Path $out 'publish'
@@ -37,6 +40,8 @@ if ($fileVersion -ne "$version.0") { throw "MidiDrumMapper.exe has version $file
 # What only build\update-test.ps1 may build (updates from a local server) must not be here. The single-file exe is compressed: look in the dll it was made from.
 $dll = [System.Text.Encoding]::GetEncoding(28591).GetString([System.IO.File]::ReadAllBytes((Join-Path $app 'obj\Release\net8.0-windows\win-x64\MidiDrumMapper.dll')))
 if ($dll.Contains("M`0D`0M`0_`0T`0E`0S`0T`0")) { throw 'This is a test build of the updater.' }
+$core = [System.IO.File]::ReadAllBytes((Join-Path $root 'src\MidiDrumMapper.Core\obj\Release\net8.0\MidiDrumMapper.Core.dll'))
+if ([System.Text.Encoding]::ASCII.GetString($core).Contains('.pdb')) { throw 'MidiDrumMapper.Core.dll carries the path of this folder.' }
 $publicKey = [regex]::Match((Get-Content (Join-Path $app 'Updater.cs') -Raw), 'PublicKey = "([^"]+)"').Groups[1].Value
 if (-not $publicKey -or -not $dll.Contains(($publicKey.ToCharArray() -join "`0"))) { throw 'The app has no public key for updates: build\new-signing-key.ps1' }
 
