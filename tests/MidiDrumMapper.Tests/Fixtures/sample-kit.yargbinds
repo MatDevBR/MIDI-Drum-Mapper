@@ -1,6 +1,6 @@
 {
-  "Name": "Bateria's MidiDevice Bindings #2",
-  "Description": "Automatically generated from <color=#2DD9FE>Bateria</color>'s custom bindings in an older version of YARG.",
+  "Name": "Sample kit",
+  "Description": "Sample YARG export used by the tests.",
   "Version": 4,
   "Mode": 7,
   "Family": 5,

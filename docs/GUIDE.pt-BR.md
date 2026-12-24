@@ -244,5 +244,5 @@ powershell -ExecutionPolicy Bypass -File build\release.ps1
 
 A versão vem só do `<Version>` em `src/MidiDrumMapper/MidiDrumMapper.csproj`. O script roda os testes antes e para se algum falhar.
 
-Os testes usam o arquivo real `Bateria's MidiDevice Bindings #2.yargbinds` da pasta raiz e conferem que ele nunca é alterado. Sessões
+Os testes usam os arquivos de exemplo de `tests/MidiDrumMapper.Tests/Fixtures`, incluindo uma exportação do YARG, e conferem que ela nunca é alterada. Sessões
 gravadas podem ser reproduzidas em testes com `SessionRecord.ReadNotes`.

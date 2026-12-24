@@ -5,8 +5,8 @@ namespace MidiDrumMapper.Tests;
 
 public class LayoutTests
 {
-    private static string ProfilePath(string name) => Path.Combine(Sim.RepoRoot(), "profiles", name);
-    private static DrumKit FixtureKit() => DrumKit.FromYargBinds(YargBindsImporter.Load(Sim.Fixture), Sim.Fixture, "DDRUM", 10);
+    private static string ProfilePath(string name) => Path.Combine(Sim.Fixtures, "profiles", name);
+    private static DrumKit FixtureKit() => DrumKit.FromYargBinds(YargBindsImporter.Load(Sim.Fixture), Sim.Fixture, "Electronic Drums", 10);
 
     // Every GM drum note, strong, weak, released, repeated fast, and drum + cymbal of one colour together.
     private static readonly string Sequence = string.Join(' ',
@@ -20,9 +20,9 @@ public class LayoutTests
     private static string Hash(string path) => Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(path)));
 
     [Theory]
-    [InlineData("ghwor-5lane.json")]
-    [InlineData("ghwor-4lane.json")]
-    public void ShippedProfiles_ProcessExactlyAsBefore(string file)
+    [InlineData("five-lane.json")]
+    [InlineData("four-lane.json")]
+    public void SampleProfiles_ProcessExactlyAsBefore(string file)
     {
         var p = Profile.Load(ProfilePath(file));
         Assert.Null(p.Layout);
@@ -36,8 +36,8 @@ public class LayoutTests
     [Fact]
     public void LoadingAndReadingLayouts_NeverWritesTheUserFiles()
     {
-        string root = Sim.RepoRoot();
-        var files = new[] { "profiles/ghwor-5lane.json", "profiles/ghwor-4lane.json", "drums/ddrum.json" }.Select(f => Path.Combine(root, f)).ToArray();
+        string root = Sim.Fixtures;
+        var files = new[] { "profiles/five-lane.json", "profiles/four-lane.json", "drums/sample-kit.json" }.Select(f => Path.Combine(root, f)).ToArray();
         var before = files.Select(Hash).ToArray();
         foreach (var f in files.Take(2))
         {
@@ -53,8 +53,8 @@ public class LayoutTests
     [Fact]
     public void Infer_FromGroupAndKeys()
     {
-        Assert.Equal(LayoutId.FiveLane, Layouts.Infer(Profile.Load(ProfilePath("ghwor-5lane.json"))));
-        Assert.Equal(LayoutId.FourLane, Layouts.Infer(Profile.Load(ProfilePath("ghwor-4lane.json"))));
+        Assert.Equal(LayoutId.FiveLane, Layouts.Infer(Profile.Load(ProfilePath("five-lane.json"))));
+        Assert.Equal(LayoutId.FourLane, Layouts.Infer(Profile.Load(ProfilePath("four-lane.json"))));
         var pro = new Profile { Group = DrumGroup.FourLane, Keys = new() { ["FourLaneYellowDrum"] = "F", ["FourLaneYellowCymbal"] = "G" } };
         Assert.Equal(LayoutId.ProDrums, Layouts.Infer(pro));
         Assert.Null(Layouts.Infer(new Profile { Group = DrumGroup.Elite }));
@@ -99,8 +99,8 @@ public class LayoutTests
     public void Pending_OnlyTheLayoutsOwnLanes()
     {
         var kit = FixtureKit();
-        Assert.Empty(Layouts.Pending(Profile.Load(ProfilePath("ghwor-5lane.json")), kit));
-        Assert.Empty(Layouts.Pending(Profile.Load(ProfilePath("ghwor-4lane.json")), kit));
+        Assert.Empty(Layouts.Pending(Profile.Load(ProfilePath("five-lane.json")), kit));
+        Assert.Empty(Layouts.Pending(Profile.Load(ProfilePath("four-lane.json")), kit));
 
         var empty = DrumKit.CreateEmpty("new");
         var five = new Profile { Group = DrumGroup.FiveLane, Layout = LayoutId.FiveLane, Keys = new() { ["Kick"] = "Space" } };
@@ -180,14 +180,14 @@ public class LayoutTests
         try
         {
             string src = Path.Combine(dir, "a.json"), copy = Path.Combine(dir, "b.json");
-            File.Copy(ProfilePath("ghwor-5lane.json"), src);
+            File.Copy(ProfilePath("five-lane.json"), src);
             var p = Profile.Load(src);
             p.Name = "b";
             p.SaveAs(copy);
             Assert.Equal(Path.GetFullPath(copy), p.FilePath);
             Assert.Equal("b", Profile.Load(copy).Name);
             Assert.Null(Profile.Load(copy).Layout); // an older profile stays without layout
-            Assert.Equal(File.ReadAllText(ProfilePath("ghwor-5lane.json")), File.ReadAllText(src));
+            Assert.Equal(File.ReadAllText(ProfilePath("five-lane.json")), File.ReadAllText(src));
             Assert.Throws<IOException>(() => Profile.Load(src).SaveAs(copy));
         }
         finally { Directory.Delete(dir, true); }
@@ -211,7 +211,7 @@ public class LayoutTests
         try
         {
             string legacy = Path.Combine(dir, "old.json");
-            File.Copy(ProfilePath("ghwor-4lane.json"), legacy);
+            File.Copy(ProfilePath("four-lane.json"), legacy);
             Profile.Load(legacy).Save();
             Assert.DoesNotContain("layout", File.ReadAllText(legacy), StringComparison.OrdinalIgnoreCase);
             Assert.Null(Profile.Load(legacy).Layout);

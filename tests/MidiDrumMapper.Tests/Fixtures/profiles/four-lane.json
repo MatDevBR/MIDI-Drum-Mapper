@@ -1,6 +1,6 @@
 {
-  "name": "GHWoR 4-lane",
-  "drums": "../drums/ddrum.json",
+  "name": "Four lanes",
+  "drums": "../drums/sample-kit.json",
   "group": "FourLane",
   "holdMs": 25,
   "keys": {

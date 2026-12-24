@@ -1,8 +1,8 @@
 {
-  "name": "Bateria's MidiDevice Bindings #2",
-  "device": "DDRUM",
+  "name": "Sample kit",
+  "device": "Electronic Drums",
   "channel": 10,
-  "importedFrom": "Bateria's MidiDevice Bindings #2.yargbinds",
+  "importedFrom": "sample-kit.yargbinds",
   "actions": [
     {
       "name": "Kick",

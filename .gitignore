@@ -6,3 +6,8 @@ TestResults/
 sessions/
 publish/
 artifacts/
+
+# Personal kit and profiles: they stay on this PC. The tests use tests/MidiDrumMapper.Tests/Fixtures.
+/drums/
+/profiles/
+/*.yargbinds

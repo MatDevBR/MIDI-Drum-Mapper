@@ -147,7 +147,7 @@ public class ModeTests
             Directory.CreateDirectory(Path.Combine(dir, "drums"));
             Directory.CreateDirectory(Path.Combine(dir, "profiles"));
             string path = Path.Combine(dir, "drums", "kit.json");
-            File.Copy(Path.Combine(Sim.RepoRoot(), "drums", "ddrum.json"), path);
+            File.Copy(Path.Combine(Sim.Fixtures, "drums", "sample-kit.json"), path);
             byte[] before = File.ReadAllBytes(path);
             Assert.DoesNotContain("StarPower", File.ReadAllText(path));
             foreach (var id in new[] { LayoutId.FiveLane, LayoutId.FourLane, LayoutId.RockBandFourLane })

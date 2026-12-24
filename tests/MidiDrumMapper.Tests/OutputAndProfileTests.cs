@@ -54,20 +54,20 @@ public class KeySchedulerTests
 
 public class ProfileTests
 {
-    // The shipped profiles and drums/ddrum.json are edited by the user through the window, so tests check them
-    // against a kit imported from the fixture, never against their current contents.
-    private static Profile LoadProfile(string name) => Profile.Load(Path.Combine(Sim.RepoRoot(), "profiles", name));
-    private static DrumKit FixtureKit() => DrumKit.FromYargBinds(YargBindsImporter.Load(Sim.Fixture), Sim.Fixture, "DDRUM", 10);
+    // Fixtures: a sample kit exported from YARG and two older profiles (no layout field). Never written: tests copy
+    // them to a temporary folder first.
+    private static Profile LoadProfile(string name) => Profile.Load(Path.Combine(Sim.Fixtures, "profiles", name));
+    private static DrumKit FixtureKit() => DrumKit.FromYargBinds(YargBindsImporter.Load(Sim.Fixture), Sim.Fixture, "Electronic Drums", 10);
 
     [Theory]
-    [InlineData("ghwor-5lane.json", 7)]
-    [InlineData("ghwor-4lane.json", 9)]
-    public void ShippedProfiles_KeysMatchTheirGroup(string file, int actionCount)
+    [InlineData("five-lane.json", 7)]
+    [InlineData("four-lane.json", 9)]
+    public void SampleProfiles_KeysMatchTheirGroup(string file, int actionCount)
     {
         var p = LoadProfile(file);
         var actions = p.ActionsOf(FixtureKit());
         Assert.Equal(actionCount, actions.Count);
-        Assert.EndsWith(Path.Combine("drums", "ddrum.json"), p.DrumsPath);
+        Assert.EndsWith(Path.Combine("drums", "sample-kit.json"), p.DrumsPath);
     }
 
     [Fact]
@@ -86,7 +86,7 @@ public class DrumKitTests
     [Fact]
     public void Import_KeepsAllGroups_AndSaveLoadRoundTrips()
     {
-        var kit = DrumKit.FromYargBinds(YargBindsImporter.Load(Sim.Fixture), Sim.Fixture, "DDRUM", 10);
+        var kit = DrumKit.FromYargBinds(YargBindsImporter.Load(Sim.Fixture), Sim.Fixture, "Electronic Drums", 10);
         Assert.Equal(27, kit.Actions.Count); // Kick + 12 Elite + 7 four-lane + 5 five-lane + 2 Star Power
         string path = Path.Combine(Path.GetTempPath(), $"kit-{Guid.NewGuid():N}.json");
         try
@@ -95,7 +95,7 @@ public class DrumKitTests
             Assert.False(File.Exists(path + ".tmp"));
             var loaded = DrumKit.Load(path);
             Assert.Equal(10, loaded.Channel);
-            Assert.Equal("DDRUM", loaded.Device);
+            Assert.Equal("Electronic Drums", loaded.Device);
             Assert.Equal(kit.Actions.Select(a => (a.Name, a.Group, a.Controls.Count)), loaded.Actions.Select(a => (a.Name, a.Group, a.Controls.Count)));
             Assert.Equal(Flat(kit), Flat(loaded));
         }

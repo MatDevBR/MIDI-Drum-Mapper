@@ -14,7 +14,7 @@ public class PadTests
         string path = Temp();
         try
         {
-            var kit = DrumKit.Load(Path.Combine(Sim.RepoRoot(), "drums", "ddrum.json"));
+            var kit = DrumKit.Load(Path.Combine(Sim.Fixtures, "drums", "sample-kit.json"));
             Assert.Null(kit.Pads);
             Assert.All(kit.PadList, p => Assert.Empty(p.Notes)); // nothing confirmed
             Assert.Equal(DrumKit.GeneralMidiPads.Select(p => string.Join(',', p.Notes)), kit.Zones().Select(p => string.Join(',', p.Notes)));
@@ -146,7 +146,7 @@ public class PadTests
     [Fact]
     public void PadEdits_NeverChangeProcessing()
     {
-        var p = Profile.Load(Path.Combine(Sim.RepoRoot(), "profiles", "ghwor-5lane.json"));
+        var p = Profile.Load(Path.Combine(Sim.Fixtures, "profiles", "five-lane.json"));
         var kit = DrumKit.Load(p.DrumsPath);
         var before = p.ProcessorActions(kit).Select(a => $"{a.Name}:{string.Join(',', a.Controls.Select(c => c.Note))}").ToList();
         kit.AddZone(Index(PadPiece.Snare), 38);

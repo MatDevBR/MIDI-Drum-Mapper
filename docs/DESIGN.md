@@ -51,7 +51,7 @@ tests/MidiDrumMapper.Tests  referencia só o Core
 
 ## Perfis
 
-- **Kit da bateria** (`drums/ddrum.json`): criado uma vez com `--import` a partir do `.yargbinds` (que nunca é
+- **Kit da bateria** (`drums/<kit>.json`): criado uma vez com `--import` a partir do `.yargbinds` (que nunca é
   alterado) e depois editado pela tela. Guarda dispositivo, canal e, para cada ação dos três grupos mais o bumbo
   compartilhado, as notas com `minVelocity`, `debounceMs` e `mode`. `yargPressPoint` guarda o valor original do YARG
   até o threshold ser alterado. Salvo de forma atômica (arquivo temporário e troca), então uma queda no meio da
@@ -113,7 +113,7 @@ tests/MidiDrumMapper.Tests  referencia só o Core
   25 ms. 20 ainda deixa passar toques leves de outras baterias; 25 ms ainda permite 40 batidas por segundo na mesma
   nota. Uma nota nova numa ação que já tem notas copia os filtros da primeira, como antes. Arquivos existentes e o
   import do YARG (que traz os valores do YARG) não mudam. Os valores devem ser confirmados medindo crosstalk e
-  toques leves na DDRUM (Diagnostics, gravação de sessão).
+  toques leves na bateria (Diagnostics, gravação de sessão).
 - **Jogos** ficam só na documentação (tabela "Compatibilidade" do README, com as fontes), não no código nem na
   interface. Testados pelo dono: Guitar Hero: Warriors of Rock, Guitar Hero 5 e Guitar Hero: Metallica (5 Lanes) e Rock
   Band 2 (4 Lanes). YARG e Clone Hero leem a bateria MIDI direto e não precisam deste app.

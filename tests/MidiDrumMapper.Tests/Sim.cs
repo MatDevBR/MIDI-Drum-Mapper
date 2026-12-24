@@ -30,7 +30,9 @@ static class Sim
         return dir?.FullName ?? throw new DirectoryNotFoundException("repo root not found");
     }
 
-    public static string Fixture => Path.Combine(RepoRoot(), "Bateria's MidiDevice Bindings #2.yargbinds");
+    public static string Fixtures => Path.Combine(RepoRoot(), "tests", "MidiDrumMapper.Tests", "Fixtures");
+
+    public static string Fixture => Path.Combine(Fixtures, "sample-kit.yargbinds");
 
     public static DrumProcessor FiveLane() => new(YargBindsImporter.Load(Fixture).Actions.ForGroup(DrumGroup.FiveLane));
 }
