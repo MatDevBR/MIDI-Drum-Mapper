@@ -257,12 +257,42 @@ Get-FileHash .\MIDI-Drum-Mapper-<version>-setup-win-x64.exe
 
 ### Update
 
-There are no automatic updates. New versions appear on the
-[latest release page](https://github.com/MatDevBR/MIDI-Drum-Mapper/releases/latest).
+Version 0.1.0 can't update itself. Update it by hand once, as described [below](#update-by-hand).
+
+When there is a new version, a button with its number appears next to **Support Project**. It opens a window with what's new.
+Nothing is downloaded or installed until you click **Update** and then **Install and reopen**. You can keep playing during the
+download, but installing waits until output is off and no session is being recorded.
+
+The app closes, updates and opens again. Your kits, profiles, sessions and settings stay as they are.
+
+- **Installed for all users:** Windows asks for permission and shows the publisher as unknown.
+- **Portable:** the app replaces its own files and never moves `Data\`. If the new version closes before it can show a window, the
+  old one is put back.
+- **Built from the source code:** the app only shows the download page.
+
+**Checking for new versions.** The app checks a few seconds after it opens and then every 12 hours, never while output is on or a
+session is being recorded. To check yourself, or to turn this off, use `⋯` > **Updates…**.
+
+**What is sent.** The app asks GitHub for this project's public list of releases. As with any download, GitHub sees your IP address,
+and the request includes the app's version. Nothing about your profiles, settings or use of the app is sent.
+
+**How an update is checked.** The app only connects to GitHub, over HTTPS. SHA-256 shows that the file arrived whole. To confirm that
+it comes from this project, the list of hashes is signed with the project's own key, and the app refuses anything else. This is not a
+Windows code signature: Windows doesn't know this key. Windows also doesn't show its "downloaded from the internet" warning for
+files the app downloads, so this check is what protects you. Your antivirus still works as usual.
+
+#### Update by hand
+
+Get the new version from the [latest release page](https://github.com/MatDevBR/MIDI-Drum-Mapper/releases/latest).
 
 - **Installed:** run the new installer over the old version. It closes the app if it's open and keeps your profiles. If the app
   asks whether to save, answer it so the installer can continue.
 - **Portable:** extract the new version and copy the `Data\` folder from the old one into it.
+
+#### If a portable update is cut off
+
+If the computer turned off during the update and the app doesn't open, copy the files from `Data\updates\backup` to the folder that
+has `MidiDrumMapper.exe`. If that folder doesn't exist, update by hand. Your files in `Data\` aren't affected.
 
 ### Uninstall
 
@@ -299,7 +329,8 @@ From the source code, replace `MidiDrumMapper.exe` with `dotnet run --project sr
 
 ## Build the release packages
 
-This creates the installer, the portable ZIP and `SHA256SUMS.txt` in `artifacts\`. Besides the .NET 8 SDK, you need
+This creates the installer, the portable ZIP and `SHA256SUMS.txt` in `artifacts\`, plus its signature if you have the project's
+signing key ([how releases are made](RELEASING.md)). Besides the .NET 8 SDK, you need
 [Inno Setup 7](https://jrsoftware.org/isinfo.php):
 
 ```powershell

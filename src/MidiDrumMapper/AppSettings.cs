@@ -43,14 +43,14 @@ static class AppPaths
     }
 }
 
-/// <summary>Remembers the last game profile, an unfinished setup and the language picked in the menu, in settings.json (see <see cref="AppPaths.Local"/>).
+/// <summary>Remembers the last game profile, an unfinished setup, the language picked in the menu, the automatic update check and an update under way, in settings.json (see <see cref="AppPaths.Local"/>).
 /// Losing it is harmless: the next start asks again.</summary>
 static class AppSettings
 {
     /// <summary>Setup step 3 not finished for Profile: the hits heard so far, as "Action:note".</summary>
     public sealed record SetupState(string Profile, List<string> Tested);
 
-    private sealed record Data(string? LastProfile, SetupState? Setup = null, string? Language = null, string? LanguageOver = null);
+    private sealed record Data(string? LastProfile, SetupState? Setup = null, string? Language = null, string? LanguageOver = null, bool CheckUpdates = true, string? UpdatingTo = null);
 
     private static readonly string FilePath = Path.Combine(AppPaths.Local, "settings.json");
 
@@ -97,6 +97,19 @@ static class AppSettings
     }
 
     public static void SaveLanguage(string language) => Write(Read() with { Language = language, LanguageOver = InstalledLanguage() });
+
+    /// <summary>Look for new versions by itself (the Updates window); on until turned off.</summary>
+    public static bool CheckUpdates() => Read().CheckUpdates;
+
+    public static void SaveCheckUpdates(bool on) => Write(Read() with { CheckUpdates = on });
+
+    /// <summary>The version being installed when the app closed for it: the next start says how it went. Null: none.</summary>
+    public static string? UpdatingTo() => Read().UpdatingTo;
+
+    public static void SaveUpdatingTo(string? version)
+    {
+        if (Read() is var data && data.UpdatingTo != version) Write(data with { UpdatingTo = version });
+    }
 
     /// <summary>One setup at a time: a new one replaces the last; null clears it (Save &amp; Finish).</summary>
     public static void SaveSetup(SetupState? setup) => Write(Read() with { Setup = setup });

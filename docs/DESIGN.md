@@ -168,7 +168,7 @@ falha se faltar uma ou se ela perder um valor.
 
 ## Distribuição
 
-Um build só (`build/release.ps1`), dois pacotes em `artifacts\`, mais `SHA256SUMS.txt`. A versão vem
+Um build só (`build/release.ps1`), dois pacotes em `artifacts\`, mais `SHA256SUMS.txt` e a assinatura dele (`docs/RELEASING.md`). A versão vem
 só do `<Version>` do csproj; o script roda os testes, publica, confere o `FileVersion` do exe e monta os dois.
 - **Instalador** (`installer/MidiDrumMapper.iss`, Inno Setup 7): por usuário por padrão, sem administrador
   (`%LocalAppData%\Programs\MIDI Drum Mapper`), com opção "para todos os usuários" (pede administrador). `AppId` fixo:
@@ -182,7 +182,31 @@ só do `<Version>` do csproj; o script roda os testes, publica, confere o `FileV
 - Ícone (`src/MidiDrumMapper/app.ico`, 16/24/32/48/256 px): caixa de bateria com pele em `Accent` sobre grafite; 16 e
   32 px desenhados à parte para a grade de pixels. As imagens do instalador (`installer/wizard*.png`, 100% e 200%) usam
   o mesmo desenho.
-- Sem assinatura digital por enquanto: o SmartScreen avisa até o arquivo ganhar reputação.
+- Sem assinatura digital do Windows (Authenticode) por enquanto: o SmartScreen avisa até o arquivo ganhar reputação.
+
+## Atualização
+
+Separada do MIDI: não usa `Session`, `KeyOutput` nem `DrumProcessor`. O núcleo fica em `MidiDrumMapper.Core/Updates` (testado
+sem internet); `Updater` guarda o estado (um por processo, porque cada troca de perfil abre outra janela) e `UpdateWindow` só o mostra.
+Rede, hash e extração rodam numa thread própria `BelowNormal`, uma tarefa por vez.
+
+- **Consulta.** Lista pública de releases, uns 5 s depois de abrir e a cada 12 h; depois de falha, 1 h ou o que o GitHub pedir. Nunca com
+  OUTPUT ligado nem gravando. Só contam versões maiores, sem rascunho nem pré-lançamento, que tenham o pacote desta cópia, o
+  `SHA256SUMS.txt` e o `SHA256SUMS.txt.sig`.
+- **Confiança.** Só HTTPS para `github.com`, `api.github.com` e `*.githubusercontent.com`, conferido a cada redirecionamento. A lista de
+  hashes é assinada (ECDSA P-256, chave privada fora do repositório e do GitHub, pública em `Updater.PublicKey`). Os nomes levam a versão,
+  então um pacote antigo assinado não passa por novo. O arquivo só perde o `.part` depois de conferido, e é conferido de novo e travado
+  no clique de instalar.
+- **Qual cópia é esta.** `portable.txt`: portátil. Chave do desinstalador (`AppId`) apontando para esta pasta: instalada, para um usuário
+  (HKCU) ou todos (HKLM). Nenhuma: só a página de download.
+- **Instalada.** Roda o instalador com `/SILENT /UPDATE=<sinal>`. Ele cria um mutex com esse nome em `PrepareToInstall`, e só então o app
+  fecha; se sair antes (permissão negada), o app continua aberto. `DeinitializeSetup` reabre o app sempre, também após falha.
+- **Portátil.** O exe novo, extraído em `Data\updates\<versão>`, roda com `--apply-update`, avisa que funciona, espera o antigo fechar, faz
+  a cópia de segurança, troca cada arquivo com uma renomeação e abre a versão nova com `--updated <sinal>`. Sem o sinal de janela aberta
+  antes de o processo acabar, restaura a antiga. O app não se troca enquanto roda: um exe de arquivo único pode reler partes de si mesmo.
+- **Resultado.** `UpdatingTo` no `settings.json` é comparado com a versão na abertura seguinte, que mostra uma linha na barra de status.
+- **Testes de ponta a ponta.** `build/update-test.ps1`: servidor em `127.0.0.1`, chave descartável e outro `AppId`, só em builds com
+  `UPDATE_TEST`; `release.ps1` recusa publicar um desses.
 
 ## Fluxo de dados e threads
 

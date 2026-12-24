@@ -43,6 +43,7 @@ sealed class SetupWindow : Window
         var found = offerProfiles ? FindProfiles() : [];
         if (found.Count > 0) w.ShowProfiles(found, AppSettings.LastProfileDir() is not null);
         else w.ShowKit();
+        w.Loaded += (_, _) => Updater.Current.WindowOpened();
         try { w.ShowDialog(); }
         finally
         {

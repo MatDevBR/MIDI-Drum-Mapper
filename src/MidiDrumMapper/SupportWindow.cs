@@ -4,9 +4,7 @@ using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Automation.Peers;
 using System.Windows.Controls;
-using System.Windows.Data;
 using System.Windows.Media;
-using System.Windows.Shapes;
 using static MidiDrumMapper.Theme;
 using Path = System.Windows.Shapes.Path;
 
@@ -41,18 +39,8 @@ sealed class SupportWindow : Window
     /// <summary>The entry in the tab bar: quieter than the tabs, never red (red means error or recording).</summary>
     public static Button Entry(Action open)
     {
-        var heart = new Path
-        {
-            Data = Geometry.Parse("M6,10.6 L1.6,6.1 A2.75,2.75 0 0 1 6,2.9 A2.75,2.75 0 0 1 10.4,6.1 Z"), Width = 12, Height = 12, StrokeThickness = 1.2, StrokeLineJoin = PenLineJoin.Round,
-            Margin = new Thickness(0, 0, 6, 0), VerticalAlignment = VerticalAlignment.Center,
-        };
         var b = Btn("", (_, _) => open(), 0, variant: "Ghost");
-        heart.SetBinding(Shape.StrokeProperty, new Binding(nameof(Foreground)) { Source = b });
-        b.Content = new StackPanel { Orientation = Orientation.Horizontal, Children = { heart, new TextBlock { Text = EntryText, FontSize = 12, VerticalAlignment = VerticalAlignment.Center } } };
-        b.Height = 26;
-        b.Margin = new Thickness(0, 0, 4, 0);
-        b.ToolTip = EntryTip;
-        AutomationProperties.SetName(b, EntryText);
+        EntryFace(b, "M6,10.6 L1.6,6.1 A2.75,2.75 0 0 1 6,2.9 A2.75,2.75 0 0 1 10.4,6.1 Z", EntryText, EntryTip);
         return b;
     }
 

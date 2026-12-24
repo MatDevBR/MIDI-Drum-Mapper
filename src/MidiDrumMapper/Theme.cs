@@ -1,8 +1,11 @@
 using System.Text.RegularExpressions;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Data;
 using System.Windows.Input;
 using System.Windows.Media;
+using System.Windows.Shapes;
+using Path = System.Windows.Shapes.Path;
 
 namespace MidiDrumMapper;
 
@@ -87,6 +90,22 @@ static partial class Theme
         if (variant is not null) b.SetResourceReference(FrameworkElement.StyleProperty, variant);
         b.Click += click;
         return b;
+    }
+
+    /// <summary>The look of a Ghost button at the right end of the tab bar: quieter than the tabs, a 12 px outline icon in the button's colour.</summary>
+    public static void EntryFace(Button b, string icon, string text, string tip)
+    {
+        var path = new Path
+        {
+            Data = Geometry.Parse(icon), Width = 12, Height = 12, StrokeThickness = 1.2, StrokeLineJoin = PenLineJoin.Round,
+            Margin = new Thickness(0, 0, 6, 0), VerticalAlignment = VerticalAlignment.Center,
+        };
+        path.SetBinding(Shape.StrokeProperty, new Binding(nameof(Control.Foreground)) { Source = b });
+        b.Content = new StackPanel { Orientation = Orientation.Horizontal, Children = { path, new TextBlock { Text = text, FontSize = 12, VerticalAlignment = VerticalAlignment.Center } } };
+        b.Height = 26;
+        b.Margin = new Thickness(0, 0, 4, 0);
+        b.ToolTip = tip;
+        System.Windows.Automation.AutomationProperties.SetName(b, text);
     }
 
     public static ComboBox Combo(double width) => new() { Width = width };

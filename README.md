@@ -113,8 +113,9 @@ fine-tuning and [what to check if the game doesn't respond](docs/GUIDE.md#troubl
 - **Windows may let only one program use the kit at a time.** Close YARG or your music software if the kit shows as in use.
 - **Some games ignore simulated keys.** The app doesn't bypass anti-cheat or input protection. Use it only where simulated
   input is allowed.
-- **It works offline.** The app doesn't connect to the internet. Your browser opens only if you choose to on the Support
-  Project screen.
+- **Your drums work offline.** The internet is used only to look for new versions and, if you choose to update, to download
+  them. None of your profiles, settings or usage data is sent. You can turn the check off in `⋯` > **Updates…**
+  ([details](docs/GUIDE.md#update)).
 
 ### Current limits
 

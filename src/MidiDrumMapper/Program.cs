@@ -7,6 +7,7 @@ int? Channel() => Arg("--channel") is { } c ? int.Parse(c) : null;
 
 try
 {
+    if (args is [Updater.ApplyArgument, var app, var process, var signal, var language]) return Updater.Apply(app, int.Parse(process), signal, language);
     if (args.Contains("--list"))
     {
         var devices = MidiSource.ListDevices();
@@ -17,10 +18,13 @@ try
         return Monitor(Arg("--device"), Channel());
     if (Arg("--import") is { } source)
         return Import(source, Arg("--out") ?? throw new InvalidDataException("--import needs --out drums/NAME.json"), Arg("--device"), Channel());
-    if (args.Length == 0)
+#if UPDATE_TEST_BROKEN
+    return 9;
+#endif
+    if (args.Length == 0 || Arg(Updater.UpdatedArgument) is not null)
     {
         HideOwnConsole();
-        return RunWindows(null, false, null);
+        return RunWindows(null, false, null, Arg(Updater.UpdatedArgument));
     }
     if (Arg("--profile") is { } profilePath)
     {
@@ -74,9 +78,10 @@ static void ShowError(string text) =>
 
 // One window per profile; switching profile in the window closes it and opens the next one here. No profile to open
 // (first start, last one gone) or "New drum kit…": the setup window, whose new profile opens with step 3 in Mapping.
-static int RunWindows(string? path, bool dryRun, string? record)
+static int RunWindows(string? path, bool dryRun, string? record, string? opened = null)
 {
     Lang.Set(AppSettings.Language());
+    Updater.Current.Start(opened);
     path ??= AppSettings.LastProfile();
     string? back = null; // "New drum kit…" cancelled: the profile it came from
     while (true)

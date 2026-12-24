@@ -195,7 +195,8 @@ sealed class DiagnosticsView : DockPanel
         // Failures: Windows refused a key, the device cannot open or reports an error.
         if (Is(line, "SendInput failed for {0} {1}: {2}")
             || Is(line, "Cannot open MIDI device '{0}': {1} (is another program using it?)")
-            || Is(line, "MIDI error message 0x{0:X8}")) return Bad;
+            || Is(line, "MIDI error message 0x{0:X8}")
+            || Is(line, "The update wasn't installed. You still have version {0}.")) return Bad;
         // Attention: the input is gone or not there yet, a key overlapped, the hotkey is taken.
         if (Is(line, "MIDI device '{0}' disconnected.")
             || Is(line, "Waiting for a MIDI input matching '{0}'. Connect the kit, or pick another input in MIDI.")

@@ -17,11 +17,14 @@
     <Nullable>enable</Nullable>
     <UseWPF>true</UseWPF>
     <!-- The only place the version is set: the exe, the installer and the package names read it. -->
-    <Version>0.1.0</Version>
+    <Version>0.2.0</Version>
     <Product>MIDI Drum Mapper</Product>
     <AssemblyTitle>MIDI Drum Mapper</AssemblyTitle>
     <Copyright>Copyright (c) 2026 MIDI Drum Mapper contributors</Copyright>
     <ApplicationIcon>app.ico</ApplicationIcon>
+    <!-- build\update-test.ps1 only: updates from a local server, by themselves; "broken" can't start. -->
+    <DefineConstants Condition="'$(UpdateTest)' != ''">$(DefineConstants);UPDATE_TEST</DefineConstants>
+    <DefineConstants Condition="'$(UpdateTest)' == 'broken'">$(DefineConstants);UPDATE_TEST_BROKEN</DefineConstants>
   </PropertyGroup>
 
 </Project>

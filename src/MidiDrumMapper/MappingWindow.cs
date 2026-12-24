@@ -102,7 +102,9 @@ sealed class MappingWindow : Window
         }
     }
     private readonly Ellipse _conn = new() { Width = 8, Height = 8, Margin = new Thickness(0, 0, 6, 0), VerticalAlignment = VerticalAlignment.Center };
-    private readonly Button _output, _save, _acceptAll;
+    private readonly Button _output, _save, _acceptAll, _update;
+    private readonly Action _focusTab;
+    private UpdateState? _shownUpdate;
     private Button? _profileMenu;
     private readonly Border _liveStrip = new() { Height = 2, Background = OutputOn, Visibility = Visibility.Collapsed };
     private readonly DrumKitView _kit = new() { MaxHeight = NarrowKitHeight, VerticalAlignment = VerticalAlignment.Top, Margin = new Thickness(8, 0, 8, 8) };
@@ -127,7 +129,7 @@ sealed class MappingWindow : Window
     private (string Action, int? Replace)? _learn;
     private string? _sel; // "p<pad>" or "l<lane>": what was clicked last, for toggling
     private IReadOnlySet<int> _selLanes = new HashSet<int>(); // re-applied when the highway is rebuilt
-    private bool _dirty;
+    private bool _dirty, _dropped; // _dropped: "No" to saving; the edits are still on the screen until the window closes
     private DateTime _lastStats;
     // Status bar summary: real counters only (rejections are not summed: one note can reach two lanes).
     private readonly Run _sumCounts = new(), _sumFailures = new(), _sumLatency = new();
@@ -305,9 +307,10 @@ sealed class MappingWindow : Window
         }
         // Both names, always: whoever opened the app in the wrong language must find it.
         menu.Items.Add(Item("Language / Idioma", () => Then(_profileMenu!, LanguageItems)));
+        menu.Items.Add(Item(Tr("Updates…"), () => Dispatcher.BeginInvoke(OpenUpdates, DispatcherPriority.Input)));
         var menuButton = _profileMenu = Btn("⋯", (_, _) => { }, 28, variant: "Ghost");
         menuButton.Padding = new Thickness(0);
-        menuButton.ToolTip = Tr("Profile: new profile or drum kit, duplicate, rename, open. Language");
+        menuButton.ToolTip = Tr("Profile: new profile or drum kit, duplicate, rename, open. Language, updates");
         AutomationProperties.SetName(menuButton, Tr("Profile menu"));
         menuButton.Click += (_, _) => { menu.PlacementTarget = menuButton; menu.Placement = System.Windows.Controls.Primitives.PlacementMode.Bottom; menu.IsOpen = true; };
 
@@ -465,9 +468,14 @@ sealed class MappingWindow : Window
         }
         ((RadioButton)tabs.Children[0]).IsChecked = true;
         // Back to the page tab, not the button: with the output on, the next kick (Space) would open the window again.
-        var support = SupportWindow.Entry(() => { new SupportWindow(this).ShowDialog(); tabs.Children.OfType<RadioButton>().First(t => t.IsChecked == true).Focus(); });
-        // Tab follows the visual order from the tabs to Support Project.
-        var tabBar = new Border { BorderBrush = Divider, BorderThickness = new Thickness(0, 0, 0, 1), Child = new DockPanel { LastChildFill = false, Children = { DockLeft(tabs), DockRight(support), DockRight(layoutTag) } } };
+        _focusTab = () => tabs.Children.OfType<RadioButton>().First(t => t.IsChecked == true).Focus();
+        var support = SupportWindow.Entry(() => { new SupportWindow(this).ShowDialog(); _focusTab(); });
+        _update = Btn("", (_, _) => OpenUpdates(), 0, variant: "Ghost");
+        _update.Foreground = Fg; // one tone above Support Project; it comes and goes, nothing else marks it
+        _update.Visibility = Visibility.Collapsed;
+        var entries = new StackPanel { Orientation = Orientation.Horizontal, Children = { _update, support } };
+        // Tab follows the visual order from the tabs to Support Project. The layout tag is cut first when room is short.
+        var tabBar = new Border { BorderBrush = Divider, BorderThickness = new Thickness(0, 0, 0, 1), Child = new DockPanel { LastChildFill = false, Children = { DockLeft(tabs), DockRight(entries), DockRight(layoutTag) } } };
 
         // ---------- status bar: last status or log line | counters ----------
         var statusGrid = new Grid { Height = 26 };
@@ -1549,6 +1557,7 @@ sealed class MappingWindow : Window
         if (answer == MessageBoxResult.Cancel) return false;
         if (answer == MessageBoxResult.Yes) return Save();
         _dirty = false; // No: this window closes without them
+        _dropped = true;
         return true;
     }
 
@@ -1567,6 +1576,17 @@ sealed class MappingWindow : Window
             (Lang.Brazilian, "Português (Brasil)", "O programa vai abrir em português na próxima vez."),
         })
             yield return Item(language == open ? name + "  ✓" : name, language == open ? null : () => { AppSettings.SaveLanguage(language); _status.Text = saved; });
+    }
+
+    /// <summary>Modal, like Support Project: opened by the button in the tab bar or by the menu, never by itself.</summary>
+    private void OpenUpdates()
+    {
+        _dropped = false;
+        new UpdateWindow(this, Updater.Current, _s, SaveFirst).ShowDialog();
+        if (Updater.Current.State.Step == UpdateStep.Closing) { Close(); return; }
+        AppSettings.SaveUpdatingTo(null);
+        _dirty |= _dropped; // the update didn't start, so the edits not saved can still be
+        _focusTab();
     }
 
     /// <summary>The setup from step 1; runs after this window closes, so the MIDI input is free. Cancel comes back here.</summary>
@@ -1909,6 +1929,13 @@ sealed class MappingWindow : Window
             _sumLatency.Text = " · " + st.LatencyText(Tf);
             _stats.ToolTip = st.Text(Tf);
             _diag.Refresh();
+            Updater.Current.WindowOpened();
+            if (Updater.Current.TakeNote() is { } note) _s.Log(note); // after the MIDI input's line, which would cover it
+            Updater.Current.Tick(quiet: !on && _s.RecordingPath is null);
+            if (Updater.Current.State is var update && !ReferenceEquals(update, _shownUpdate)) UpdateWindow.ShowEntry(_update, _shownUpdate = update);
+#if UPDATE_TEST
+            if (_shownUpdate is { Step: UpdateStep.Available, Error: null } && OwnedWindows.Count == 0) Dispatcher.BeginInvoke(OpenUpdates);
+#endif
             _lastStats = now;
         }
     }

@@ -185,6 +185,45 @@ static partial class Theme
     </Setter>
   </Style>
 
+  <Style TargetType="CheckBox">
+    <Setter Property="Foreground" Value="{{{C(Fg2)}}}"/>
+    <Setter Property="FontSize" Value="12"/>
+    <Setter Property="Cursor" Value="Hand"/>
+    <Setter Property="FocusVisualStyle" Value="{StaticResource FocusRing}"/>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="CheckBox">
+          <StackPanel Orientation="Horizontal" Background="Transparent">
+            <Border x:Name="Box" Width="14" Height="14" Margin="0,0,8,0" CornerRadius="3" BorderThickness="1" BorderBrush="{{{C(DividerStrong)}}}" VerticalAlignment="Center" SnapsToDevicePixels="True">
+              <Path x:Name="Mark" Data="M2.5,6 L5,8.5 L9.5,3.5" Stroke="{{{C(Accent)}}}" StrokeThickness="1.5" Visibility="Hidden"/>
+            </Border>
+            <ContentPresenter VerticalAlignment="Center" RecognizesAccessKey="False"/>
+          </StackPanel>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsMouseOver" Value="True"><Setter Property="Foreground" Value="{{{C(Fg)}}}"/></Trigger>
+            <Trigger Property="IsChecked" Value="True">
+              <Setter TargetName="Box" Property="BorderBrush" Value="{{{C(Accent)}}}"/>
+              <Setter TargetName="Mark" Property="Visibility" Value="Visible"/>
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+  <Style TargetType="ProgressBar">
+    <Setter Property="Height" Value="6"/>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="ProgressBar">
+          <Grid>
+            <Border x:Name="PART_Track" CornerRadius="3" Background="{{{C(Surface3)}}}"/>
+            <Border x:Name="PART_Indicator" CornerRadius="3" Background="{{{C(Muted)}}}" HorizontalAlignment="Left"/>
+          </Grid>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
   <Style TargetType="TextBox">
     <Setter Property="Background" Value="{{{C(Surface2)}}}"/>
     <Setter Property="Foreground" Value="{{{C(Fg)}}}"/>
@@ -202,7 +241,7 @@ static partial class Theme
         <ControlTemplate TargetType="TextBox">
           <Border x:Name="Box" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="4" SnapsToDevicePixels="True">
             <ScrollViewer x:Name="PART_ContentHost" Margin="{TemplateBinding Padding}" VerticalAlignment="{TemplateBinding VerticalContentAlignment}" Focusable="False"
-                          HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Hidden"/>
+                          HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="{TemplateBinding VerticalScrollBarVisibility}"/>
           </Border>
           <ControlTemplate.Triggers>
             <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Box" Property="BorderBrush" Value="{{{C(DividerStrong)}}}"/></Trigger>

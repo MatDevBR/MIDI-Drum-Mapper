@@ -116,7 +116,9 @@ perfis, o ajuste fino e [o que conferir se o jogo não responder](docs/GUIDE.pt-
   uso.
 - **Alguns jogos ignoram teclas simuladas.** O programa não contorna anti-cheat nem proteção de entrada. Use só onde teclas
   simuladas são permitidas.
-- **Funciona offline.** O programa não se conecta à internet. O navegador só abre se você quiser, na tela Apoiar o projeto.
+- **A bateria funciona offline.** A internet só é usada para procurar versões novas e, se você quiser atualizar, para baixá-las.
+  Nenhum dado dos seus perfis, das configurações ou de uso é enviado. Dá para desligar a verificação em `⋯` > **Atualizações…**
+  ([detalhes](docs/GUIDE.pt-BR.md#atualizar)).
 
 ### Limites atuais
 

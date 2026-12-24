@@ -1,7 +1,9 @@
-# Builds the release packages into artifacts\: the installer, the portable ZIP and SHA256SUMS.txt.
+# Builds the release packages into artifacts\: the installer, the portable ZIP, SHA256SUMS.txt and its signature.
+# The app updates itself only to a release that has all four files (docs\RELEASING.md).
 # Both packages carry the same MidiDrumMapper.exe (self-contained, single file, win-x64).
 # Needs the .NET 8 SDK and Inno Setup 7 (winget install --id JRSoftware.InnoSetup.7 -e).
 # Usage: powershell -ExecutionPolicy Bypass -File build\release.ps1   (Windows PowerShell 5.1 or PowerShell 7)
+param([string]$KeyFile = "$env:USERPROFILE\.midi-drum-mapper\update-signing-key.txt") # build\new-signing-key.ps1
 $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot -Parent
 $app = Join-Path $root 'src\MidiDrumMapper'
@@ -32,6 +34,12 @@ $exe = Join-Path $publish 'MidiDrumMapper.exe'
 $fileVersion = (Get-Item $exe).VersionInfo.FileVersion
 if ($fileVersion -ne "$version.0") { throw "MidiDrumMapper.exe has version $fileVersion, expected $version.0" }
 
+# What only build\update-test.ps1 may build (updates from a local server) must not be here. The single-file exe is compressed: look in the dll it was made from.
+$dll = [System.Text.Encoding]::GetEncoding(28591).GetString([System.IO.File]::ReadAllBytes((Join-Path $app 'obj\Release\net8.0-windows\win-x64\MidiDrumMapper.dll')))
+if ($dll.Contains("M`0D`0M`0_`0T`0E`0S`0T`0")) { throw 'This is a test build of the updater.' }
+$publicKey = [regex]::Match((Get-Content (Join-Path $app 'Updater.cs') -Raw), 'PublicKey = "([^"]+)"').Groups[1].Value
+if (-not $publicKey -or -not $dll.Contains(($publicKey.ToCharArray() -join "`0"))) { throw 'The app has no public key for updates: build\new-signing-key.ps1' }
+
 # Portable: one folder, extracted and run as is; portable.txt keeps the user's files in Data\ next to the exe.
 $stage = Join-Path $out 'portable\MIDI Drum Mapper'
 New-Item -ItemType Directory $stage | Out-Null
@@ -51,5 +59,8 @@ Invoke-Checked $iscc @('/Q', "/DAppVersion=$version", "/DPublishDir=$publish", "
 Remove-Item $publish, (Join-Path $out 'portable') -Recurse -Force
 $sums = Get-ChildItem $out -File | Sort-Object Name | ForEach-Object { "$((Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLowerInvariant())  $($_.Name)" }
 # LF, not CRLF: "sha256sum -c" takes the CR as part of the file name.
-[System.IO.File]::WriteAllText((Join-Path $out 'SHA256SUMS.txt'), ($sums -join "`n") + "`n")
+$list = Join-Path $out 'SHA256SUMS.txt'
+[System.IO.File]::WriteAllText($list, ($sums -join "`n") + "`n")
+if (Test-Path $KeyFile) { & (Join-Path $PSScriptRoot 'sign.ps1') -File $list -KeyFile $KeyFile -PublicKey $publicKey }
+else { Write-Warning "No signing key at $KeyFile. Installed copies will ignore these packages: they can't be published as an update." }
 Get-ChildItem $out | Format-Table Name, Length -AutoSize
