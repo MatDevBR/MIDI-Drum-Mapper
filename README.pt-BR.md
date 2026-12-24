@@ -97,10 +97,12 @@ vez. Se você baixou o arquivo da página acima, clique em **Mais informações*
    - No Guitar Hero, escolha em **Drum kit** o número de lanes do passo 2: **5 lanes · Guitar Hero** ou
      **4 lanes · Rock Band**. O Rock Band 2 não tem essa opção.
 
+   ![Animação do launcher do Warriors of Rock: abrir Controls, ligar Play with keyboard and mouse, escolher Drums em Instrument e cinco ou quatro lanes em Drum kit](docs/images/launcher-setup.gif)
+
    As teclas padrão de bateria do launcher são as mesmas do programa, então em geral não é preciso mudar mais nada. Veja os
    detalhes em [Configurar o jogo](docs/GUIDE.pt-BR.md#configurar-o-jogo).
 
-5. **Jogue.** Aperte **PLAY** no launcher, clique no jogo e aperte **Ctrl+Shift+F12** para começar a enviar as teclas. Aperte
+5. **Jogue.** Aperte **Play** no launcher, clique no jogo e aperte **Ctrl+Shift+F12** para começar a enviar as teclas. Aperte
    de novo para parar.
 
 Da próxima vez, o programa abre direto no último perfil. O [guia de uso](docs/GUIDE.pt-BR.md) explica a disposição dos pads, os

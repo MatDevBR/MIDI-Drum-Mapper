@@ -61,7 +61,7 @@ bateria pelo teclado. Você faz isso uma vez em cada jogo.
 
 Estes passos são para os ports recompilados com os quais o programa foi testado. Os launchers não são todos iguais na aparência,
 mas as opções têm os mesmos nomes. Eles não têm versão em português, por isso os nomes aparecem aqui em inglês. Faça isso antes
-de abrir o jogo: o launcher salva cada mudança na hora e aplica quando você aperta **PLAY**.
+de abrir o jogo: o launcher salva cada mudança na hora e aplica quando você aperta **Play**.
 
 ### Guitar Hero
 
@@ -74,6 +74,10 @@ Para [Warriors of Rock](https://github.com/ElGuslml/GHWoR-Ultimate-Edition),
 4. Em **Instrument**, escolha **Drums**. A opção **Drum kit** aparece.
 5. Em **Drum kit**, escolha o número de lanes do seu perfil, como na [tabela abaixo](#quais-modos-combinam).
 6. [Confira as teclas](#conferir-as-teclas).
+
+![Animação do launcher do Warriors of Rock: abrir Controls, ligar Play with keyboard and mouse, escolher Drums em Instrument e cinco ou quatro lanes em Drum kit](images/launcher-setup.gif)
+
+Este é o launcher do Warriors of Rock. Os outros são um pouco diferentes.
 
 ### Rock Band 2
 
@@ -105,7 +109,7 @@ para esse jogo. Se houver, use o modo com o mesmo número de lanes e deixe as te
 
 ### Jogar
 
-1. Aperte **PLAY** no launcher e clique no jogo.
+1. Aperte **Play** no launcher e clique no jogo.
 2. Aperte **Ctrl+Shift+F12** para ligar a saída. Funciona de dentro do jogo, e apertar de novo desliga.
 3. Escolha uma música. Nos menus desses ports, as setas movem, a tecla da lane verde confirma e a da lane vermelha volta.
 
@@ -213,7 +217,7 @@ qualquer forma, e essa tela nunca abre sozinha.
   6. [As teclas são as mesmas](#conferir-as-teclas) no programa e no launcher.
   7. Se o jogo roda como administrador, o MIDI Drum Mapper também. Senão, **Falhas de envio** aumenta no Diagnóstico.
 
-  Se você mudou algo no launcher, feche o jogo e aperte **PLAY** de novo.
+  Se você mudou algo no launcher, feche o jogo e aperte **Play** de novo.
 - **A cor errada toca, ou o jogo mostra outro número de lanes.** As lanes do launcher e do seu perfil
   [não combinam](#quais-modos-combinam): com as teclas padrão, K é laranja em cinco lanes e verde em quatro. Se você escolheu
   cinco lanes e o jogo ainda mostra quatro, atualize o jogo: versões antigas desses ports tinham esse problema. No Warriors of

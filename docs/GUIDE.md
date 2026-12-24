@@ -61,7 +61,7 @@ from the keyboard. You do this once for each game.
 
 These steps are for the recompiled PC ports the app was tested with. Their launchers don't all look the same, but the options
 have the same names. Do this before you start the game: the launcher saves each change right away and applies it when you
-press **PLAY**.
+press **Play**.
 
 ### Guitar Hero
 
@@ -74,6 +74,10 @@ For [Warriors of Rock](https://github.com/ElGuslml/GHWoR-Ultimate-Edition),
 4. Set **Instrument** to **Drums**. The **Drum kit** option appears.
 5. Set **Drum kit** to the number of lanes of your profile, as in the [table below](#which-modes-go-together).
 6. [Check the keys](#check-the-keys).
+
+![Animation of the Warriors of Rock launcher: open Controls, turn on Play with keyboard and mouse, set Instrument to Drums, and choose five or four lanes in Drum kit](images/launcher-setup.gif)
+
+This is the Warriors of Rock launcher. The others look a little different.
 
 ### Rock Band 2
 
@@ -105,7 +109,7 @@ game. If there is one, use the mode with the same number of lanes and make the k
 
 ### Play
 
-1. Press **PLAY** in the launcher and click into the game.
+1. Press **Play** in the launcher and click into the game.
 2. Press **Ctrl+Shift+F12** to turn output on. It works from inside the game, and pressing it again turns output off.
 3. Pick a song. In the menus of these ports, the arrow keys move, the green lane's key selects and the red lane's key goes back.
 
@@ -212,7 +216,7 @@ either way, and this screen never opens on its own.
   6. [The keys are the same](#check-the-keys) in the app and in the launcher.
   7. If the game runs as administrator, MIDI Drum Mapper does too. Otherwise **Send failures** goes up in Diagnostics.
 
-  If you changed something in the launcher, close the game and press **PLAY** again.
+  If you changed something in the launcher, close the game and press **Play** again.
 - **The wrong color plays, or the game shows a different number of lanes.** The lanes in the launcher and in your profile
   [don't match](#which-modes-go-together): with the default keys, K is orange in five lanes and green in four. If you chose five
   lanes and the game still shows four, update the game: early versions of these ports had that problem. In Warriors of Rock,

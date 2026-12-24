@@ -95,10 +95,12 @@ file from the page above, click **More info**, then **Run anyway**. You can also
    - In Guitar Hero, set **Drum kit** to the number of lanes you picked in step 2: **5 lanes · Guitar Hero** or
      **4 lanes · Rock Band**. Rock Band 2 doesn't have this option.
 
+   ![Animation of the Warriors of Rock launcher: open Controls, turn on Play with keyboard and mouse, set Instrument to Drums, and choose five or four lanes in Drum kit](docs/images/launcher-setup.gif)
+
    The launcher's default drum keys are the same as the app's, so there is usually nothing else to change. See
    [Set up your game](docs/GUIDE.md#set-up-your-game) for the details.
 
-5. **Play.** Press **PLAY** in the launcher, click into the game and press **Ctrl+Shift+F12** to start sending keys. Press it
+5. **Play.** Press **Play** in the launcher, click into the game and press **Ctrl+Shift+F12** to start sending keys. Press it
    again to stop.
 
 Next time, the app opens straight into your last profile. The [user guide](docs/GUIDE.md) covers the pad layout, profiles,
