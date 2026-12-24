@@ -9,7 +9,7 @@
 | `SendInput` com `KEYEVENTF_SCANCODE` | Jogos que leem o teclado por raw input/DirectInput enxergam scan codes. Alguns ignoram entradas só com virtual key |
 | `timeBeginPeriod(1)` durante a execução | A resolução padrão do timer é 15,6 ms, o que transformaria uma tecla de 25 ms em ~31 ms |
 | System.Text.Json, xUnit | Nativos do .NET / padrão |
-| WPF sem XAML, uma tela só | Tela mínima de mapeamento e teste, no estilo do YARG. A interface definitiva (XAML, editor completo, localização) fica para a Fase 4 |
+| WPF sem XAML, uma tela só | Tela mínima de mapeamento e teste, no estilo do YARG. A interface definitiva (XAML, editor completo) fica para a Fase 4 |
 | Publicação self-contained, arquivo único (`win-x64.pubxml`) | `publish\MidiDrumMapper.exe` abre com duplo clique sem .NET instalado (~70 MB). O mesmo exe vai no instalador e no ZIP portátil (ver "Distribuição") |
 
 **Inicialização sem argumentos** (duplo clique): o processo continua sendo `Exe` (console), para que `--list`,

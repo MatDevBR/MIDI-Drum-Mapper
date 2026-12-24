@@ -1,228 +1,139 @@
 # MIDI Drum Mapper
 
-Toque com a sua bateria eletrônica MIDI jogos de ritmo que só aceitam teclado. Cada batida num pad vira um toque curto
-de tecla no jogo, com filtro de força e de batida dupla por pad, como o do YARG. Só Windows.
+**English** · [Português (Brasil)](README.pt-BR.md)
 
-Jogos testados no PC: **Guitar Hero: Warriors of Rock**, **Guitar Hero 5**, **Guitar Hero: Metallica** (5 lanes) e
-**Rock Band 2** (4 lanes).
+**Play Guitar Hero, Rock Band and other keyboard-controlled rhythm games on your PC with an electronic drum kit.**
 
-![Tela Mapeamento: a bateria, o sinal da última batida e as lanes do jogo com as teclas](docs/images/mapping.png)
+MIDI Drum Mapper is a free Windows app that turns each hit on a MIDI drum kit into a key press. Many games can play the
+drums from a keyboard but don't recognize a MIDI kit. This app sits in between: choose a game mode, hit your pads to check
+them, and play.
 
-## O que ele resolve
+**[Download the latest version](https://github.com/MatDevBR/MIDI-Drum-Mapper/releases/latest)** ·
+[User guide](docs/GUIDE.md) · [Report a problem](https://github.com/MatDevBR/MIDI-Drum-Mapper/issues)
 
-| Problema dos conversores MIDI → teclado comuns | Aqui |
+![Mapping screen: the drum kit, the last hit and the key each lane sends to the game](docs/images/en/mapping.png)
+
+## Why not a generic MIDI-to-keyboard converter?
+
+Drum pads don't behave like piano keys. They pick up vibration from the pad next to them, bounce, and send a separate
+message when a note ends. MIDI Drum Mapper is built around that:
+
+- **One hit, one key press.** The message a pad sends when a note ends never triggers a second key.
+- **Sensitivity for each pad.** Ignore light touches and vibration on one pad without affecting the others.
+- **Double-hit filter.** A pad that bounces counts once.
+- **Set up your kit once.** Every game profile uses the same kit, so a new game only needs its keys.
+- **See what happened.** The screen shows every hit, the key it became, or why it was ignored.
+
+The app and the installer are available in English and Brazilian Portuguese.
+
+## Does it work with my game?
+
+The game must accept the keyboard for drums. Beyond that, it falls into one of three groups.
+
+### Tested
+
+Played by the author on Windows 11, using community-made recompiled PC ports:
+
+| Game | Mode in the app |
 |---|---|
-| Cada batida manda "apertou" e "soltou", e os dois viram tecla | Só a batida aperta a tecla; o "soltou" é ignorado |
-| Batidas fracas e a vibração de um pad vizinho disparam notas | Força mínima por pad |
-| O pad quica e dispara duas vezes | Debounce por pad e o bloqueio de 5 ms por lane do YARG |
-| Batidas rápidas se perdem | Nenhuma espera no caminho do MIDI; cada tecla é solta pelo seu próprio timer |
-| Não dá para ajustar quanto tempo a tecla fica apertada | **Hold** por perfil, ajustável com o jogo rodando |
-| Configurar do zero para cada jogo | A bateria é configurada uma vez e usada por todos os perfis de jogo |
+| Guitar Hero: Warriors of Rock | Guitar Hero — 5 Lanes |
+| Guitar Hero 5 | Guitar Hero — 5 Lanes |
+| Guitar Hero: Metallica | Guitar Hero — 5 Lanes |
+| Rock Band 2 | Rock Band — 4 Lanes |
 
-## Baixar
+### May work, not tested
 
-Em [Releases](https://github.com/MatDevBR/MIDI-Drum-Mapper/releases) há duas opções. As duas trazem o mesmo programa
-e não precisam do .NET nem de mais nada instalado.
+- **Recompiled ports of Guitar Hero: Smash Hits, Guitar Hero: Van Halen and Band Hero.** They are
+  [listed as supporting drum kits](https://heldgames.com/guides/guitar-hero-recompiled-pc-ports), but that source doesn't
+  say whether the drums can be played from the keyboard. Check the port's settings first.
+- **Any other game with up to five drum lanes plus kick** that reads them from the keyboard. Choose the mode with the same
+  number of lanes and change the keys to match the game.
 
-| Arquivo | Para quem |
+Tried one of these? [Tell me how it went](https://github.com/MatDevBR/MIDI-Drum-Mapper/issues).
+
+### You don't need this app
+
+[YARG](https://github.com/YARC-Official/YARG) and
+[Clone Hero](https://wiki.clonehero.net/books/guitars-drums-controllers/page/midi-drums) support electronic kits directly.
+
+## Download and install
+
+You need Windows 10 (version 1607 or later) or Windows 11, 64-bit, and an electronic drum kit that connects as a MIDI
+device, usually by USB. There is nothing else to install.
+
+On the [latest release page](https://github.com/MatDevBR/MIDI-Drum-Mapper/releases/latest), open **Assets** and pick one:
+
+| File | Choose it if |
 |---|---|
-| `MIDI-Drum-Mapper-<versão>-setup-win-x64.exe` (**recomendado**) | Instala, cria atalho no Menu Iniciar e aparece em Aplicativos instalados. Não pede administrador. |
-| `MIDI-Drum-Mapper-<versão>-portable-win-x64.zip` | Extraia e abra `MidiDrumMapper.exe`. Tudo fica na própria pasta; bom para pen drive. |
+| `…-setup-win-x64.exe` (**recommended**) | You want a normal install with a Start menu shortcut. Installing just for you doesn't need administrator rights. |
+| `…-portable-win-x64.zip` | You'd rather extract a folder and run it, for example from a USB drive. Everything stays in that folder. |
 
-- Windows 10 (1607 ou mais novo) ou 11, 64 bits. Testado no Windows 11.
-- Os arquivos não são assinados. Na primeira vez o Windows pode mostrar "O Windows protegeu o computador": clique em
-  **Mais informações** → **Executar assim mesmo**. Para conferir o download, compare com o `SHA256SUMS.txt` da release
-  (`Get-FileHash <arquivo>` no PowerShell).
+The files aren't digitally signed yet, so Windows may show "Windows protected your PC" the first time. If you downloaded the
+file from the page above, click **More info**, then **Run anyway**. You can also
+[check the download](docs/GUIDE.md#check-the-download) first.
 
-**Atualizar.** Instalador: rode o novo por cima; ele fecha o programa se estiver aberto e mantém seus perfis.
-Portátil: extraia a versão nova e copie para ela a pasta `Data\` da antiga.
+## Get started
 
-**Desinstalar.** Pelo Windows, em Aplicativos instalados. Perfis, bateria e sessões ficam em Documentos; apague a pasta
-`Documentos\MIDI Drum Mapper\` se não quiser mais. A versão portátil é só apagar a pasta.
+1. **Connect your kit.** Turn it on, open the app and hit any pad. The app finds which MIDI input it came from.
+2. **Pick your game.** Choose the series and the number of lanes. The keys are already filled in; change any that
+   differ in your game, then click **Create and test pads**.
 
-**Idioma.** Português do Brasil ou inglês. O instalador pergunta logo no começo, e o programa abre no idioma
-escolhido. A versão portátil começa no idioma do Windows. Para trocar depois: menu `⋯` ao lado do perfil,
-**Language / Idioma**; vale na próxima vez que o programa abrir. Este guia usa os nomes em português.
+   <img src="docs/images/en/setup-game.png" width="560" alt="Pick your game: Guitar Hero and Rock Band modes, and the key for each lane">
 
-## Primeiro uso
+3. **Test your pads.** Accept the suggested notes if the app offers them, then hit each pad. A lane gets a ✓ when a hit
+   reaches it. If a pad goes to the wrong lane, fix it here, then click **Save & Finish**.
 
-Na primeira vez o programa abre uma configuração de três passos.
+   ![Test your pads: four of six lanes tested, with a check mark on each](docs/images/en/setup-test.png)
 
-**1. Bateria.** Ligue a bateria no USB e bata em qualquer pad. A entrada que recebeu a batida é escolhida, com o canal
-dela. Se a bateria não aparece, a tela mostra o que conferir. Também dá para importar a configuração de bateria do
-YARG (`Importar do YARG…`) ou conectar a bateria depois.
+4. **Play.** Click into your game and press **Ctrl+Shift+F12** to start sending keys. Press it again to stop.
 
-![Passo 1: as entradas MIDI, a que recebeu a batida está escolhida](docs/images/setup-kit.png)
+Next time, the app opens straight into your last profile. The [user guide](docs/GUIDE.md) covers the pad layout, profiles,
+fine-tuning and troubleshooting.
 
-**2. Jogo.** Escolha a série do jogo e o número de lanes que aparece na tela dele. As teclas já vêm prontas:
+## Good to know
 
-| Modo | Vermelho | Amarelo | Azul | Laranja | Verde | Bumbo | Especial |
-|---|---|---|---|---|---|---|---|
-| Guitar Hero — 5 Lanes | D | F | J | K | L | Espaço | Star Power: Backspace |
-| Guitar Hero — 4 Lanes | D | F | J | | K | Espaço | Star Power: Backspace |
-| Rock Band — 4 Lanes | D | F | J | | K | Espaço | Overdrive: Backspace |
+- **Keys go to whichever window is in front.** That is why output always starts off.
+- **Game running as administrator?** Run MIDI Drum Mapper as administrator too, or Windows blocks its keys.
+- **Windows may let only one program use the kit at a time.** Close YARG or your music software if the kit shows as in use.
+- **Some games ignore simulated keys.** The app doesn't bypass anti-cheat or input protection. Use it only where simulated
+  input is allowed.
+- **It works offline.** The app doesn't connect to the internet. Your browser opens only if you choose to on the Support
+  Project screen.
 
-Se o seu jogo usa outras teclas, clique na caixa e aperte a tecla nova; **Restaurar padrão** volta às do modo.
-**Rock Band — Pro Drums** (pratos separados dos tambores) aparece na tela, mas ainda não pode ser escolhido.
+### Current limits
 
-![Passo 2: os modos por série de jogo e as teclas de cada lane](docs/images/setup-game.png)
+- **Guitar Hero — 4 Lanes** hasn't been tested in a game yet.
+- **Star Power** works in Guitar Hero — 5 Lanes by hitting the yellow and orange cymbals together. Assigning a separate pad to
+  Star Power or Overdrive is available, but hasn't been tested in a game yet.
+- **Rock Band — Pro Drums** appears in the app but can't be selected yet.
 
-**3. Testar pads.** Abre a tela principal. Se faltam notas, **Aceitar … sugestões** liga cada lane de uma vez: com as notas que
-a sua bateria já tem configuradas (`DA SUA BATERIA`) ou, sem elas, com as notas padrão (`SUGESTÃO GM`). Confira batendo,
-porque cada bateria tem suas notas. Bata em cada pad: a lane ganha um ✓ quando uma
-batida chega nela. A saída fica desligada durante o teste. Termine com **Salvar e concluir**; **Concluir depois** deixa o teste
-para a próxima vez.
+## Feedback and support
 
-![Passo 3: progresso do teste, com as lanes testadas marcadas](docs/images/setup-test.png)
+Reports are the most useful way to help. [Open an issue](https://github.com/MatDevBR/MIDI-Drum-Mapper/issues) to report a
+problem, suggest an idea, or say which game and drum kit you tried. For a problem, include your Windows version, the game
+and, if you can, a [recorded session](docs/GUIDE.md#diagnostics).
 
-**Jogar.** Abra o jogo e clique nele. Aperte **Ctrl+Shift+F12** para ligar a saída (aperte de novo para desligar). O
-atalho funciona de dentro do jogo. As teclas vão para a janela em foco. Das próximas vezes o programa abre direto no
-último perfil.
+MIDI Drum Mapper is free, with nothing locked. If it's useful to you and you'd like to support its development, you can do so
+through [GitHub Sponsors](https://github.com/sponsors/MatDevBR).
 
-## Qual pad toca em qual lane
+## Build from source
 
-A disposição sugerida, que você pode mudar à vontade em Mapeamento:
-
-| Pad | Guitar Hero — 5 Lanes | 4 Lanes (Guitar Hero e Rock Band) |
-|---|---|---|
-| Caixa | Vermelho | Vermelho |
-| Chimbal | Amarelo | Amarelo |
-| Tom 1 | Azul | Amarelo |
-| Tom 2 | Azul | Azul |
-| Condução (ride) | Laranja | Azul |
-| Ataque (crash) | Laranja | Verde |
-| Surdo | Verde | Verde |
-| Bumbo | Bumbo | Bumbo |
-
-**Star Power / Overdrive** é opcional: a tecla já vem pronta, mas nenhum pad é ligado sozinho. Para usar, vá até a última
-linha de Mapeamento, aperte **+** e bata no pad ou pedal escolhido. Se ele já toca outra lane, o programa pergunta se deve
-trocar (**Mover**) ou tocar as duas (**Ligar também**).
-
-## Perfis e bateria
-
-- A **bateria** guarda o que é físico: a entrada MIDI, o canal e, por pad, as notas, a força mínima e o debounce.
-- O **perfil** guarda o que é do jogo: o modo, a tecla de cada lane e o hold. Vários perfis usam a mesma bateria.
-- As notas de 5 lanes e de 4 lanes são separadas: ajustar um perfil de 4 lanes não mexe no de 5, e vice-versa. O bumbo, os
-  pads, a entrada MIDI e o canal valem para todos. Quando uma mudança também vale para outros perfis, a tela diz quais
-  (`também em …`).
-- Para trocar o modo de um jogo, crie outro perfil com **Novo perfil…**; a bateria é a mesma.
-- Pelo menu `⋯` ao lado do perfil: **Novo perfil…** (outro jogo, mesma bateria), **Nova bateria…**, **Duplicar…**,
-  **Renomear…**, **Abrir…** e **Language / Idioma**. Nenhum arquivo existente é sobrescrito.
-- Os arquivos ficam em `Documentos\MIDI Drum Mapper\` (`drums\`, `profiles\`, `sessions\`). Se a pasta Documentos não
-  aceitar gravação, eles ficam em `%LocalAppData%\MidiDrumMapper\`, com um aviso.
-- Na versão portátil, tudo (inclusive o último perfil aberto) fica em `Data\`, ao lado do exe; nada vai para
-  Documentos. Apagar o `portable.txt` da pasta faz o programa usar Documentos, como a versão instalada.
-
-## A tela
-
-- O ícone **ⓘ** ao lado de um ajuste explica o que ele faz e quando aumentar ou diminuir. Passe o mouse, clique ou use Tab.
-- **SAÍDA DESLIGADA / LIGADA**: as teclas só são enviadas com a saída ligada. Ela sempre começa desligada; desligar solta todas
-  as teclas.
-- **Hold − / +**: quanto tempo cada tecla fica apertada.
-- **Mapeamento**: a bateria desenhada acende a cada batida; a faixa **SINAL** mostra a última batida (nota → pad →
-  resultado → tecla) e, à direita, a pista do jogo com as teclas. Cada linha é uma nota: força da última batida, **Força
-  mínima**, **Debounce**, **Trocar** (troca a nota batendo no pad) e a lane com a tecla.
-- **Monitor**: as últimas 500 mensagens MIDI e o que aconteceu com cada uma (`BATIDA → F`, `fraca`, `debounce`,
-  `soltou`).
-
-  ![Monitor](docs/images/monitor.png)
-
-- **Diagnóstico**: contadores de batidas, descartes e falhas de envio, latência entre a batida e a tecla, log e
-  **Gravar sessão**, que grava cada mensagem num CSV em `sessions\`. Útil para mostrar um problema que aconteceu
-  jogando.
-
-  ![Diagnóstico](docs/images/diagnostics.png)
-
-- **♡ Apoiar o projeto**: mostra como apoiar o projeto pelo [GitHub Sponsors](https://github.com/sponsors/MatDevBR), se você
-  quiser. O programa é gratuito e completo com ou sem contribuição, e essa janela nunca abre sozinha.
-
-## Compatibilidade
-
-| Jogo | Modo | Situação |
-|---|---|---|
-| Guitar Hero: Warriors of Rock, Guitar Hero 5 e Guitar Hero: Metallica | Guitar Hero — 5 Lanes | Testados pelo autor, com o mesmo perfil |
-| Rock Band 2 | Rock Band — 4 Lanes | Testado pelo autor |
-| Jogos Guitar Hero com bateria de 4 lanes | Guitar Hero — 4 Lanes | Teclas documentadas no port, não testado |
-| Outros ports de PC do Guitar Hero (World Tour, Smash Hits, Van Halen) | Guitar Hero — 5 Lanes ou 4 Lanes | Possível, não testado ([fonte](https://heldgames.com/guides/guitar-hero-recompiled-pc-ports)) |
-| Rock Band 3 pelo RPCS3 (teclado mapeado na bateria emulada) | Rock Band — 4 Lanes | Possível, não testado ([fonte](https://forums.rpcs3.net/showthread.php?pid=317154)) |
-
-Star Power e Overdrive por um pad da bateria ainda não foram testados dentro de um jogo.
-
-"Possível" quer dizer que o jogo tem bateria e aceita teclado segundo a fonte, não que foi testado com este programa.
-**YARG** e **Clone Hero** leem bateria MIDI diretamente ([Clone Hero](https://wiki.clonehero.net/books/guitars-drums-controllers/page/midi-drums)):
-neles você não precisa deste programa.
-
-## Dicas de ajuste
-
-- **Hold** precisa durar pelo menos um quadro do jogo, senão o jogo pode não ver a tecla: 17 ms a 60 FPS, 7 ms a
-  144 FPS. Deixe menor ou igual ao debounce para duas batidas no mesmo pad não se sobreporem. Comece com 25 ms.
-- **Força mínima**: notas novas começam em 20. Se um pad dispara quando você bate no vizinho, suba o valor; se uma
-  batida leve não conta, desça. A barra de cada linha mostra a força da última batida e a marca do mínimo.
-- **Debounce**: notas novas começam em 25 ms. Se um pad às vezes conta duas vezes, suba.
-- Importando do YARG, os valores são os do YARG. O YARG guarda a força mínima como fração (`0,2834646` = 36/127) e
-  compara em precisão simples, então esse valor pede força **37**. O programa faz igual: o que conta no YARG conta aqui.
-
-## Limites e avisos
-
-- Nem todo jogo aceita teclado simulado. Funcionar no Bloco de Notas não garante que funciona no jogo.
-- Se o jogo roda como administrador, rode o MIDI Drum Mapper como administrador também: o Windows bloqueia teclas
-  vindas de um programa com menos permissão. O Diagnóstico mostra isso em **Falhas de envio**.
-- As teclas vão para a janela em foco, qualquer que seja.
-- O Windows deixa cada entrada MIDI com um programa só. Feche o YARG ou uma DAW que esteja usando a bateria.
-- Se outro programa já usa **Ctrl+Shift+F12**, ligue a saída pelo botão **SAÍDA DESLIGADA** antes de clicar no jogo.
-- O programa não contorna anti-cheat nem proteção de entrada. Use onde teclado simulado é permitido.
-- A latência medida é só a do programa. USB, módulo da bateria e o próprio jogo somam mais.
-- Se o processo for morto pelo Gerenciador de Tarefas, uma tecla pode ficar presa até você apertá-la uma vez.
-
-## Avançado
-
-### Compilar e testar
-
-Precisa do [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0).
+You need Windows and the [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0).
 
 ```powershell
 dotnet build MidiDrumMapper.sln -c Release
 dotnet test MidiDrumMapper.sln
-dotnet publish src/MidiDrumMapper -p:PublishProfile=win-x64   # cria publish\MidiDrumMapper.exe
+dotnet publish src/MidiDrumMapper -p:PublishProfile=win-x64   # creates publish\MidiDrumMapper.exe
 ```
 
-Para gerar os pacotes da release (instalador, ZIP portátil e `SHA256SUMS.txt` em `artifacts\`), com o
-[Inno Setup 7](https://jrsoftware.org/isinfo.php) instalado (`winget install --id JRSoftware.InnoSetup.7 -e`):
+See the guide for the [command line](docs/GUIDE.md#command-line) and for
+[building the release packages](docs/GUIDE.md#build-the-release-packages). The [design notes](docs/DESIGN.md) explain how it
+works inside (in Portuguese).
 
-```powershell
-powershell -ExecutionPolicy Bypass -File build\release.ps1
-```
+## License and credits
 
-A versão vem só do `<Version>` em `src/MidiDrumMapper/MidiDrumMapper.csproj`. O script roda os testes antes e para se
-algum falhar.
+Released under the [MIT License](LICENSE). It uses [NAudio](https://github.com/naudio/NAudio) (MIT) to read MIDI. The hit
+filtering follows the behavior of [YARG](https://github.com/YARC-Official/YARG) (LGPL-3.0), which was studied for that only;
+no YARG code is included.
 
-Os testes usam o arquivo real `Bateria's MidiDevice Bindings #2.yargbinds` da raiz e conferem que ele nunca é
-alterado.
-
-### Linha de comando
-
-```powershell
-# Listar as entradas MIDI
-MidiDrumMapper.exe --list
-
-# Criar a bateria a partir do export do YARG (nunca sobrescreve um arquivo existente)
-MidiDrumMapper.exe --import "Bateria's MidiDevice Bindings #2.yargbinds" --out drums/ddrum.json --device DDRUM --channel 10
-
-# Abrir um perfil específico; --dry-run não envia nada e já começa ligado para mostrar cada resultado
-MidiDrumMapper.exe --profile profiles/ghwor-5lane.json --dry-run
-```
-
-- `--console`: usa o terminal em vez da janela (Enter liga/desliga a saída, V log por batida, S estatísticas,
-  `+`/`-` hold, Q sai).
-- `--monitor --device DDRUM`: só mostra as mensagens MIDI cruas.
-- `--record ARQUIVO.csv`: começa a gravar a sessão já ao abrir. O CSV traz uma linha por mensagem
-  (`time_ms,channel,type,note,velocity,actions,results,keys,output`) e pode ser reproduzido nos testes
-  (`SessionRecord.ReadNotes`).
-- Do código-fonte, troque `MidiDrumMapper.exe` por `dotnet run --project src/MidiDrumMapper -c Release --`.
-
-Detalhes técnicos: [docs/DESIGN.md](docs/DESIGN.md).
-
-## Licença
-
-MIT (ver `LICENSE`). Usa [NAudio](https://github.com/naudio/NAudio) (MIT). O YARG (LGPL-3.0) foi estudado só pelo
-comportamento; nenhum código do YARG está incluído.
+Guitar Hero and Rock Band are trademarks of their respective owners. This project is not affiliated with or endorsed by them.
