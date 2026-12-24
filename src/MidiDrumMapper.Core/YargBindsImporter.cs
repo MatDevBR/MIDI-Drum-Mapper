@@ -36,9 +36,9 @@ public static partial class YargBindsImporter
         var root = doc.RootElement;
         int version = root.TryGetProperty("Version", out var v) && v.ValueKind == JsonValueKind.Number ? v.GetInt32() : -1;
         if (version != SupportedVersion)
-            throw new InvalidDataException($"Unsupported .yargbinds version {version}; only version {SupportedVersion} single-set exports are supported.");
+            throw new InvalidDataException(Tf($"Unsupported .yargbinds version {version}; only version {SupportedVersion} single-set exports are supported."));
         if (!root.TryGetProperty("Bindings", out var bindings) || bindings.ValueKind != JsonValueKind.Object)
-            throw new InvalidDataException("No \"Bindings\" object: is this a single binding-set export?");
+            throw new InvalidDataException(Tr("No \"Bindings\" object: is this a single binding-set export?"));
 
         var warnings = new List<string>();
         var actions = new List<ActionBinding>();

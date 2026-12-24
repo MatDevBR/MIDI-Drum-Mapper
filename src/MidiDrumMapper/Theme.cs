@@ -56,8 +56,11 @@ static partial class Theme
     [GeneratedRegex("(?<=[a-z0-9])(?=[A-Z])")]
     private static partial Regex CamelSplit();
 
-    /// <summary>FiveLaneRedDrum → 5-LANE RED DRUM.</summary>
-    public static string Friendly(string action) =>
+    /// <summary>FiveLaneRedDrum → 5-LANE RED DRUM, in the app's language.</summary>
+    public static string Friendly(string action) => Tr(ActionText(action));
+
+    /// <summary>The same in English.</summary>
+    public static string ActionText(string action) =>
         CamelSplit().Replace(action, " ").Replace("Five Lane", "5-Lane").Replace("Four Lane", "4-Lane").ToUpperInvariant();
 
     public static Brush LaneColor(string action) =>

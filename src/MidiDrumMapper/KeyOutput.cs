@@ -113,7 +113,7 @@ sealed class KeyOutput : IDisposable
         {
             Interlocked.Increment(ref _stats.SendFailures);
             // Usual cause: UIPI. A game running as administrator ignores input from a non-elevated process.
-            _log($"SendInput failed for {KeyNames.Name(key)} {(up ? "up" : "down")}: {new Win32Exception(Marshal.GetLastWin32Error()).Message}");
+            _log(Tf($"SendInput failed for {KeyNames.Name(key)} {(up ? Tr("up") : Tr("down"))}: {new Win32Exception(Marshal.GetLastWin32Error()).Message}"));
         }
     }
 
@@ -139,9 +139,9 @@ static class KeyNames
     {
         string n = name.Trim().Equals("Space", StringComparison.OrdinalIgnoreCase) ? "Spacebar" : name.Trim();
         if (!Enum.TryParse<ConsoleKey>(n, ignoreCase: true, out var ck) || int.TryParse(n, out _))
-            throw new InvalidDataException($"Unknown key name '{name}'. Use ConsoleKey names: A-Z, D0-D9, Spacebar, Backspace, F1...");
+            throw new InvalidDataException(Tf($"Unknown key name '{name}'. Use ConsoleKey names: A-Z, D0-D9, Spacebar, Backspace, F1..."));
         ushort scan = (ushort)Native.MapVirtualKey((uint)ck, Native.MAPVK_VK_TO_VSC_EX);
-        if (scan == 0) throw new InvalidDataException($"Key '{name}' has no scan code on this keyboard layout.");
+        if (scan == 0) throw new InvalidDataException(Tf($"Key '{name}' has no scan code on this keyboard layout."));
         Names[scan] = name;
         return scan;
     }

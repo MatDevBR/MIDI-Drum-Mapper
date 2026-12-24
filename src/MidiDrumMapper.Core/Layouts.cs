@@ -27,13 +27,13 @@ public static class Layouts
 {
     public static readonly Layout FiveLane = new(LayoutId.FiveLane, "Guitar Hero", "5 Lanes", DrumGroup.FiveLane,
         [
-            new("Kick", false, ["Kick"]),
-            new("Red", false, ["FiveLaneRedDrum"]),
-            new("Yellow cymbal", true, ["FiveLaneYellowCymbal"]),
-            new("Blue", false, ["FiveLaneBlueDrum"]),
-            new("Orange cymbal", true, ["FiveLaneOrangeCymbal"]),
-            new("Green", false, ["FiveLaneGreenDrum"]),
-            new("Star Power", false, ["FiveLaneStarPower"], Optional: true),
+            new(Tr("Kick"), false, ["Kick"]),
+            new(Tr("Red"), false, ["FiveLaneRedDrum"]),
+            new(Tr("Yellow cymbal"), true, ["FiveLaneYellowCymbal"]),
+            new(Tr("Blue"), false, ["FiveLaneBlueDrum"]),
+            new(Tr("Orange cymbal"), true, ["FiveLaneOrangeCymbal"]),
+            new(Tr("Green"), false, ["FiveLaneGreenDrum"]),
+            new(Tr("Star Power"), false, ["FiveLaneStarPower"], Optional: true),
         ],
         new Dictionary<string, string>
         {
@@ -43,12 +43,12 @@ public static class Layouts
 
     public static readonly Layout FourLane = new(LayoutId.FourLane, "Guitar Hero", "4 Lanes", DrumGroup.FourLane,
         [
-            new("Kick", false, ["Kick"]),
-            new("Red", false, ["FourLaneRedDrum"]),
-            new("Yellow", false, ["FourLaneYellowDrum", "FourLaneYellowCymbal"]),
-            new("Blue", false, ["FourLaneBlueDrum", "FourLaneBlueCymbal"]),
-            new("Green", false, ["FourLaneGreenDrum", "FourLaneGreenCymbal"]),
-            new("Star Power", false, ["FourLaneStarPower"], Optional: true),
+            new(Tr("Kick"), false, ["Kick"]),
+            new(Tr("Red"), false, ["FourLaneRedDrum"]),
+            new(Tr("Yellow"), false, ["FourLaneYellowDrum", "FourLaneYellowCymbal"]),
+            new(Tr("Blue"), false, ["FourLaneBlueDrum", "FourLaneBlueCymbal"]),
+            new(Tr("Green"), false, ["FourLaneGreenDrum", "FourLaneGreenCymbal"]),
+            new(Tr("Star Power"), false, ["FourLaneStarPower"], Optional: true),
         ],
         new Dictionary<string, string>
         {
@@ -60,22 +60,22 @@ public static class Layouts
     public static readonly Layout RockBandFourLane = FourLane with
     {
         Id = LayoutId.RockBandFourLane, Franchise = "Rock Band",
-        Lanes = FourLane.Lanes.Select(l => l.Optional ? l with { Name = "Overdrive" } : l).ToList(),
+        Lanes = FourLane.Lanes.Select(l => l.Optional ? l with { Name = Tr("Overdrive") } : l).ToList(),
     };
 
     /// <summary>The logical inputs only. No default keys: whether a port can tell a drum from a cymbal by key is unknown,
     /// so the mode stays unavailable until one is tested.</summary>
     public static readonly Layout ProDrums = new(LayoutId.ProDrums, "Rock Band", "Pro Drums", DrumGroup.FourLane,
         [
-            new("Kick", false, ["Kick"]),
-            new("Red", false, ["FourLaneRedDrum"]),
-            new("Yellow drum", false, ["FourLaneYellowDrum"]),
-            new("Blue drum", false, ["FourLaneBlueDrum"]),
-            new("Green drum", false, ["FourLaneGreenDrum"]),
-            new("Yellow cymbal", true, ["FourLaneYellowCymbal"]),
-            new("Blue cymbal", true, ["FourLaneBlueCymbal"]),
-            new("Green cymbal", true, ["FourLaneGreenCymbal"]),
-            new("Overdrive", false, ["FourLaneStarPower"], Optional: true),
+            new(Tr("Kick"), false, ["Kick"]),
+            new(Tr("Red"), false, ["FourLaneRedDrum"]),
+            new(Tr("Yellow drum"), false, ["FourLaneYellowDrum"]),
+            new(Tr("Blue drum"), false, ["FourLaneBlueDrum"]),
+            new(Tr("Green drum"), false, ["FourLaneGreenDrum"]),
+            new(Tr("Yellow cymbal"), true, ["FourLaneYellowCymbal"]),
+            new(Tr("Blue cymbal"), true, ["FourLaneBlueCymbal"]),
+            new(Tr("Green cymbal"), true, ["FourLaneGreenCymbal"]),
+            new(Tr("Overdrive"), false, ["FourLaneStarPower"], Optional: true),
         ],
         new Dictionary<string, string>(), Available: false);
 

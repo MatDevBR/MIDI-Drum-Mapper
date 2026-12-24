@@ -119,7 +119,7 @@ public sealed class DrumKit
     /// <summary>A pad of its own with one confirmed zone (taken off the pad that had it). Returns its index.</summary>
     public int CreatePad(string name, PadKind kind, int note)
     {
-        if (PadList.Count(p => p.Piece == PadPiece.Extra) >= MaxExtraPads) throw new InvalidOperationException($"At most {MaxExtraPads} extra pads.");
+        if (PadList.Count(p => p.Piece == PadPiece.Extra) >= MaxExtraPads) throw new InvalidOperationException(Tf($"At most {MaxExtraPads} extra pads."));
         RemoveZone(note);
         Pads!.Add(new KitPad(PadPiece.Extra, name.Trim(), [note], kind));
         return Pads.Count - 1;
@@ -128,7 +128,7 @@ public sealed class DrumKit
     /// <summary>Removes an extra pad; its notes stay on their lanes. The fixed pieces cannot be deleted.</summary>
     public void DeletePad(int pad)
     {
-        if (PadList[pad].Piece != PadPiece.Extra) throw new InvalidOperationException("Only extra pads can be deleted.");
+        if (PadList[pad].Piece != PadPiece.Extra) throw new InvalidOperationException(Tr("Only extra pads can be deleted."));
         Pads = PadList.Where((_, i) => i != pad).ToList();
     }
 
@@ -200,7 +200,7 @@ public sealed class DrumKit
     public static DrumKit Load(string path)
     {
         var kit = JsonSerializer.Deserialize<DrumKit>(File.ReadAllText(path), Json.Options)
-                  ?? throw new InvalidDataException($"{path}: empty drum kit.");
+                  ?? throw new InvalidDataException(Tf($"{path}: empty drum kit."));
         kit.Validate(path);
         kit.Actions = WithStarPower(kit.Actions);
         return kit;
@@ -210,24 +210,24 @@ public sealed class DrumKit
 
     private void Validate(string path)
     {
-        if (Channel is < 1 or > 16) throw new InvalidDataException($"{path}: channel must be 1-16 or null, got {Channel}.");
+        if (Channel is < 1 or > 16) throw new InvalidDataException(Tf($"{path}: channel must be 1-16 or null, got {Channel}."));
         foreach (var a in Actions)
             foreach (var c in a.Controls)
             {
-                if (c.Note is < 0 or > 127) throw new InvalidDataException($"{path}: {a.Name} note {c.Note} out of range 0-127.");
-                if (c.MinVelocity is < 1 or > 127) throw new InvalidDataException($"{path}: {a.Name} note {c.Note} minVelocity must be 1-127.");
-                if (c.DebounceMs < 0) throw new InvalidDataException($"{path}: {a.Name} note {c.Note} debounceMs must be >= 0.");
+                if (c.Note is < 0 or > 127) throw new InvalidDataException(Tf($"{path}: {a.Name} note {c.Note} out of range 0-127."));
+                if (c.MinVelocity is < 1 or > 127) throw new InvalidDataException(Tf($"{path}: {a.Name} note {c.Note} minVelocity must be 1-127."));
+                if (c.DebounceMs < 0) throw new InvalidDataException(Tf($"{path}: {a.Name} note {c.Note} debounceMs must be >= 0."));
             }
         if (Pads is null) return;
         Pads = Pads.Select(p => p.Notes is null ? p with { Notes = [] } : p).ToList();
         if (Pads.Where(p => p.Piece != PadPiece.Extra).GroupBy(p => p.Piece).FirstOrDefault(g => g.Count() > 1) is { } twice)
-            throw new InvalidDataException($"{path}: pad {twice.Key} is listed twice.");
+            throw new InvalidDataException(Tf($"{path}: pad {twice.Key} is listed twice."));
         if (Pads.SelectMany(p => p.Notes).GroupBy(n => n).FirstOrDefault(g => g.Count() > 1) is { } shared)
-            throw new InvalidDataException($"{path}: note {shared.Key} is in two pads.");
+            throw new InvalidDataException(Tf($"{path}: note {shared.Key} is in two pads."));
         if (Pads.SelectMany(p => p.Notes).Where(n => n is < 0 or > 127).Select(n => (int?)n).FirstOrDefault() is { } bad)
-            throw new InvalidDataException($"{path}: pad note {bad} out of range 0-127.");
+            throw new InvalidDataException(Tf($"{path}: pad note {bad} out of range 0-127."));
         if (Pads.Count(p => p.Piece == PadPiece.Extra) > MaxExtraPads)
-            throw new InvalidDataException($"{path}: at most {MaxExtraPads} extra pads.");
+            throw new InvalidDataException(Tf($"{path}: at most {MaxExtraPads} extra pads."));
         // Fixed pieces in their order (one left out of the file has its default name and no zone), then the extras.
         Pads =
         [

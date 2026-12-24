@@ -70,7 +70,7 @@ aparecem como faixa de 3 px, ponto ou brilho, nunca como fundo de texto.
 | `Btn(text, click, minWidth)` | Botão secundário (`Surface3`). |
 | `Btn(..., variant: "Primary")` | Ação principal com accent, uma por tela: o Save com alterações; na configuração, Continue / Create and test pads / Open; com a faixa de setup, `Save & Finish` (o Save da barra fica secundário). |
 | Escolha (`RadioButton`, estilo `Choice`) | Caixa `Surface1` raio 4 com anel de 14 px; hover `Surface2`; escolhida: contorno e anel `Accent` com ponto de 6 px; desabilitada: sem anel, texto com contraste normal. Linhas de entrada MIDI (40 px), cartões de modo e lista de perfis da configuração. |
-| `Help.Icon(about, texto)` | "i" num círculo de 14 px (área de 20 × 20), `Muted`, `Fg` no hover, anel de foco padrão. Vai logo depois do rótulo que explica. O tooltip (até 300 px) abre com mouse, Tab ou clique e fecha com Ctrl ou Esc; abre para baixo, ou para cima nos cabeçalhos de tabela e contadores, para não cobrir os valores. Textos em inglês simples, só em `Help.cs`: o que é, quando aumentar, quando diminuir. Um ícone por conceito, no cabeçalho, nunca por linha. |
+| `Help.Icon(about, texto)` | "i" num círculo de 14 px (área de 20 × 20), `Muted`, `Fg` no hover, anel de foco padrão. Vai logo depois do rótulo que explica. O tooltip (até 300 px) abre com mouse, Tab ou clique e fecha com Ctrl ou Esc; abre para baixo, ou para cima nos cabeçalhos de tabela e contadores, para não cobrir os valores. Textos simples, só em `Help.cs`, com tradução: o que é, quando aumentar, quando diminuir. Um ícone por conceito, no cabeçalho, nunca por linha. |
 | `Btn(..., variant: "Ghost")` | Ações discretas em linhas: + Add note, Re-learn, Hold −/+. |
 | `Btn(..., variant: "Danger")` | Ghost que fica vermelho apenas no hover (Delete). |
 | Aba (`RadioButton`, estilo `Tab`) | Texto com sublinhado accent de 2 px. Navegação entre páginas. |
@@ -89,6 +89,13 @@ aparecem como faixa de 3 px, ponto ou brilho, nunca como fundo de texto.
 | Badges de estado | DRY RUN (contorno `Warn`), ● REC (`Rec`), ● Unsaved (`Warn`). Ficam à direita da barra de transporte. |
 | Lista com cauda (`TailList`) | ListBox virtualizada (Recycling, rolagem por item, sem barra horizontal) com limite de linhas. Segue as novas linhas só quando o usuário está no fim; rolado para cima, cada remoção da linha mais antiga desloca o offset em uma linha, e a linha lida não se move até ser removida. Ao redimensionar enquanto segue, continua no fim. Home, End e Ctrl+End funcionam como no ListBox. Usada no Monitor (500) e no log (300). |
 | Foco em linha de lista | `RowFocus`: contorno accent de 1 px, raio 2, desenhado dentro da linha. Seleção em `Surface3`, hover em `Surface1`. |
+
+## Textos
+
+- Todo texto visível, tooltip e nome de acessibilidade passa por `Tr`/`Tf`, com a tradução em `Portuguese.cs`. Uma frase por
+  chave: singular e plural são textos separados, sem juntar pedaços traduzidos.
+- Iguais nas duas línguas: Hold, Debounce, lane, pad, Star Power, Overdrive, nomes dos modos e das teclas.
+- As larguras são as mesmas nas duas línguas: se o português não cabe, encurte o texto. Conferir a 760 e 1100 px.
 
 ## Estrutura da janela
 

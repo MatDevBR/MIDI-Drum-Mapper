@@ -6,7 +6,7 @@ de tecla no jogo, com filtro de força e de batida dupla por pad, como o do YARG
 Jogos testados no PC: **Guitar Hero: Warriors of Rock**, **Guitar Hero 5**, **Guitar Hero: Metallica** (5 lanes) e
 **Rock Band 2** (4 lanes).
 
-![Tela Mapping: a bateria, o sinal da última batida e as lanes do jogo com as teclas](docs/images/mapping.png)
+![Tela Mapeamento: a bateria, o sinal da última batida e as lanes do jogo com as teclas](docs/images/mapping.png)
 
 ## O que ele resolve
 
@@ -40,17 +40,21 @@ Portátil: extraia a versão nova e copie para ela a pasta `Data\` da antiga.
 **Desinstalar.** Pelo Windows, em Aplicativos instalados. Perfis, bateria e sessões ficam em Documentos; apague a pasta
 `Documentos\MIDI Drum Mapper\` se não quiser mais. A versão portátil é só apagar a pasta.
 
+**Idioma.** Português do Brasil ou inglês. O instalador pergunta logo no começo, e o programa abre no idioma
+escolhido. A versão portátil começa no idioma do Windows. Para trocar depois: menu `⋯` ao lado do perfil,
+**Language / Idioma**; vale na próxima vez que o programa abrir. Este guia usa os nomes em português.
+
 ## Primeiro uso
 
 Na primeira vez o programa abre uma configuração de três passos.
 
-**1. Drum kit.** Ligue a bateria no USB e bata em qualquer pad. A entrada que recebeu a batida é escolhida, com o canal
+**1. Bateria.** Ligue a bateria no USB e bata em qualquer pad. A entrada que recebeu a batida é escolhida, com o canal
 dela. Se a bateria não aparece, a tela mostra o que conferir. Também dá para importar a configuração de bateria do
-YARG (`Import from YARG…`) ou conectar a bateria depois.
+YARG (`Importar do YARG…`) ou conectar a bateria depois.
 
 ![Passo 1: as entradas MIDI, a que recebeu a batida está escolhida](docs/images/setup-kit.png)
 
-**2. Game.** Escolha a série do jogo e o número de lanes que aparece na tela dele. As teclas já vêm prontas:
+**2. Jogo.** Escolha a série do jogo e o número de lanes que aparece na tela dele. As teclas já vêm prontas:
 
 | Modo | Vermelho | Amarelo | Azul | Laranja | Verde | Bumbo | Especial |
 |---|---|---|---|---|---|---|---|
@@ -58,15 +62,15 @@ YARG (`Import from YARG…`) ou conectar a bateria depois.
 | Guitar Hero — 4 Lanes | D | F | J | | K | Espaço | Star Power: Backspace |
 | Rock Band — 4 Lanes | D | F | J | | K | Espaço | Overdrive: Backspace |
 
-Se o seu jogo usa outras teclas, clique na caixa e aperte a tecla nova; **Restore defaults** volta às do modo.
+Se o seu jogo usa outras teclas, clique na caixa e aperte a tecla nova; **Restaurar padrão** volta às do modo.
 **Rock Band — Pro Drums** (pratos separados dos tambores) aparece na tela, mas ainda não pode ser escolhido.
 
 ![Passo 2: os modos por série de jogo e as teclas de cada lane](docs/images/setup-game.png)
 
-**3. Test pads.** Abre a tela principal. Se faltam notas, **Accept … suggestions** liga cada lane de uma vez: com as notas que
-a sua bateria já tem configuradas (`FROM YOUR KIT`) ou, sem elas, com as notas padrão (`GM SUGGESTION`). Confira batendo,
+**3. Testar pads.** Abre a tela principal. Se faltam notas, **Aceitar … sugestões** liga cada lane de uma vez: com as notas que
+a sua bateria já tem configuradas (`DA SUA BATERIA`) ou, sem elas, com as notas padrão (`SUGESTÃO GM`). Confira batendo,
 porque cada bateria tem suas notas. Bata em cada pad: a lane ganha um ✓ quando uma
-batida chega nela. A saída fica desligada durante o teste. Termine com **Save & Finish**; **Finish later** deixa o teste
+batida chega nela. A saída fica desligada durante o teste. Termine com **Salvar e concluir**; **Concluir depois** deixa o teste
 para a próxima vez.
 
 ![Passo 3: progresso do teste, com as lanes testadas marcadas](docs/images/setup-test.png)
@@ -77,7 +81,7 @@ atalho funciona de dentro do jogo. As teclas vão para a janela em foco. Das pr�
 
 ## Qual pad toca em qual lane
 
-A disposição sugerida, que você pode mudar à vontade em Mapping:
+A disposição sugerida, que você pode mudar à vontade em Mapeamento:
 
 | Pad | Guitar Hero — 5 Lanes | 4 Lanes (Guitar Hero e Rock Band) |
 |---|---|---|
@@ -91,8 +95,8 @@ A disposição sugerida, que você pode mudar à vontade em Mapping:
 | Bumbo | Bumbo | Bumbo |
 
 **Star Power / Overdrive** é opcional: a tecla já vem pronta, mas nenhum pad é ligado sozinho. Para usar, vá até a última
-linha de Mapping, aperte **+** e bata no pad ou pedal escolhido. Se ele já toca outra lane, o programa pergunta se deve
-trocar (**Move**) ou tocar as duas (**Also link**).
+linha de Mapeamento, aperte **+** e bata no pad ou pedal escolhido. Se ele já toca outra lane, o programa pergunta se deve
+trocar (**Mover**) ou tocar as duas (**Ligar também**).
 
 ## Perfis e bateria
 
@@ -100,10 +104,10 @@ trocar (**Move**) ou tocar as duas (**Also link**).
 - O **perfil** guarda o que é do jogo: o modo, a tecla de cada lane e o hold. Vários perfis usam a mesma bateria.
 - As notas de 5 lanes e de 4 lanes são separadas: ajustar um perfil de 4 lanes não mexe no de 5, e vice-versa. O bumbo, os
   pads, a entrada MIDI e o canal valem para todos. Quando uma mudança também vale para outros perfis, a tela diz quais
-  (`also applies to …`).
-- Para trocar o modo de um jogo, crie outro perfil com **New profile…**; a bateria é a mesma.
-- Pelo menu `⋯` ao lado do perfil: **New profile…** (outro jogo, mesma bateria), **New drum kit…**, **Duplicate…**,
-  **Rename…** e **Open…**. Nenhum arquivo existente é sobrescrito.
+  (`também em …`).
+- Para trocar o modo de um jogo, crie outro perfil com **Novo perfil…**; a bateria é a mesma.
+- Pelo menu `⋯` ao lado do perfil: **Novo perfil…** (outro jogo, mesma bateria), **Nova bateria…**, **Duplicar…**,
+  **Renomear…**, **Abrir…** e **Language / Idioma**. Nenhum arquivo existente é sobrescrito.
 - Os arquivos ficam em `Documentos\MIDI Drum Mapper\` (`drums\`, `profiles\`, `sessions\`). Se a pasta Documentos não
   aceitar gravação, eles ficam em `%LocalAppData%\MidiDrumMapper\`, com um aviso.
 - Na versão portátil, tudo (inclusive o último perfil aberto) fica em `Data\`, ao lado do exe; nada vai para
@@ -112,24 +116,24 @@ trocar (**Move**) ou tocar as duas (**Also link**).
 ## A tela
 
 - O ícone **ⓘ** ao lado de um ajuste explica o que ele faz e quando aumentar ou diminuir. Passe o mouse, clique ou use Tab.
-- **OUTPUT OFF / ON**: as teclas só são enviadas com a saída ligada. Ela sempre começa desligada; desligar solta todas
+- **SAÍDA DESLIGADA / LIGADA**: as teclas só são enviadas com a saída ligada. Ela sempre começa desligada; desligar solta todas
   as teclas.
 - **Hold − / +**: quanto tempo cada tecla fica apertada.
-- **Mapping**: a bateria desenhada acende a cada batida; a faixa **SIGNAL** mostra a última batida (nota → pad →
-  resultado → tecla) e, à direita, a pista do jogo com as teclas. Cada linha é uma nota: força da última batida, **Min
-  velocity**, **Debounce**, **Re-learn** (troca a nota batendo no pad) e a lane com a tecla.
-- **Monitor**: as últimas 500 mensagens MIDI e o que aconteceu com cada uma (`HIT → F`, `too weak`, `debounce`,
-  `release`).
+- **Mapeamento**: a bateria desenhada acende a cada batida; a faixa **SINAL** mostra a última batida (nota → pad →
+  resultado → tecla) e, à direita, a pista do jogo com as teclas. Cada linha é uma nota: força da última batida, **Força
+  mínima**, **Debounce**, **Trocar** (troca a nota batendo no pad) e a lane com a tecla.
+- **Monitor**: as últimas 500 mensagens MIDI e o que aconteceu com cada uma (`BATIDA → F`, `fraca`, `debounce`,
+  `soltou`).
 
   ![Monitor](docs/images/monitor.png)
 
-- **Diagnostics**: contadores de batidas, descartes e falhas de envio, latência entre a batida e a tecla, log e
-  **Record session**, que grava cada mensagem num CSV em `sessions\`. Útil para mostrar um problema que aconteceu
+- **Diagnóstico**: contadores de batidas, descartes e falhas de envio, latência entre a batida e a tecla, log e
+  **Gravar sessão**, que grava cada mensagem num CSV em `sessions\`. Útil para mostrar um problema que aconteceu
   jogando.
 
-  ![Diagnostics](docs/images/diagnostics.png)
+  ![Diagnóstico](docs/images/diagnostics.png)
 
-- **♡ Support Project**: mostra como apoiar o projeto pelo [GitHub Sponsors](https://github.com/sponsors/MatDevBR), se você
+- **♡ Apoiar o projeto**: mostra como apoiar o projeto pelo [GitHub Sponsors](https://github.com/sponsors/MatDevBR), se você
   quiser. O programa é gratuito e completo com ou sem contribuição, e essa janela nunca abre sozinha.
 
 ## Compatibilidade
@@ -152,7 +156,7 @@ neles você não precisa deste programa.
 
 - **Hold** precisa durar pelo menos um quadro do jogo, senão o jogo pode não ver a tecla: 17 ms a 60 FPS, 7 ms a
   144 FPS. Deixe menor ou igual ao debounce para duas batidas no mesmo pad não se sobreporem. Comece com 25 ms.
-- **Min velocity**: notas novas começam em 20. Se um pad dispara quando você bate no vizinho, suba o valor; se uma
+- **Força mínima**: notas novas começam em 20. Se um pad dispara quando você bate no vizinho, suba o valor; se uma
   batida leve não conta, desça. A barra de cada linha mostra a força da última batida e a marca do mínimo.
 - **Debounce**: notas novas começam em 25 ms. Se um pad às vezes conta duas vezes, suba.
 - Importando do YARG, os valores são os do YARG. O YARG guarda a força mínima como fração (`0,2834646` = 36/127) e
@@ -162,10 +166,10 @@ neles você não precisa deste programa.
 
 - Nem todo jogo aceita teclado simulado. Funcionar no Bloco de Notas não garante que funciona no jogo.
 - Se o jogo roda como administrador, rode o MIDI Drum Mapper como administrador também: o Windows bloqueia teclas
-  vindas de um programa com menos permissão. O Diagnostics mostra isso em **Send failures**.
+  vindas de um programa com menos permissão. O Diagnóstico mostra isso em **Falhas de envio**.
 - As teclas vão para a janela em foco, qualquer que seja.
 - O Windows deixa cada entrada MIDI com um programa só. Feche o YARG ou uma DAW que esteja usando a bateria.
-- Se outro programa já usa **Ctrl+Shift+F12**, ligue a saída pelo botão **OUTPUT OFF** antes de clicar no jogo.
+- Se outro programa já usa **Ctrl+Shift+F12**, ligue a saída pelo botão **SAÍDA DESLIGADA** antes de clicar no jogo.
 - O programa não contorna anti-cheat nem proteção de entrada. Use onde teclado simulado é permitido.
 - A latência medida é só a do programa. USB, módulo da bateria e o próprio jogo somam mais.
 - Se o processo for morto pelo Gerenciador de Tarefas, uma tecla pode ficar presa até você apertá-la uma vez.

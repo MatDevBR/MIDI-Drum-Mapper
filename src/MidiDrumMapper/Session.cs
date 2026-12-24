@@ -140,13 +140,14 @@ sealed class Session : IDisposable
         _output.Enabled = !_output.Enabled;
         try { Console.Title = _output.Enabled ? "MIDI Drum Mapper - OUTPUT ON" : "MIDI Drum Mapper - output off"; }
         catch (IOException) { /* no console (started by double-click) */ }
-        Log(_output.Enabled ? $">>> OUTPUT ON: drum hits {(DryRun ? "are logged as keys (dry run)" : "are sent as keys")}." : ">>> OUTPUT OFF: all keys released.");
+        Log(!_output.Enabled ? Tr(">>> OUTPUT OFF: all keys released.")
+            : DryRun ? Tr(">>> OUTPUT ON: drum hits are logged as keys (dry run).") : Tr(">>> OUTPUT ON: drum hits are sent as keys."));
     }
 
     public void SetHold(int ms)
     {
         _output.HoldMs = Profile.HoldMs = Math.Clamp(ms, 1, 1000);
-        Log($"hold {_output.HoldMs} ms");
+        Log(Tf($"hold {_output.HoldMs} ms"));
         if (_recorder is not null)
             _recordQueue.Enqueue(string.Create(CultureInfo.InvariantCulture, $"# hold {_output.HoldMs} ms from {Ms(Stopwatch.GetTimestamp() - _t0):F3} ms"));
     }
@@ -160,7 +161,7 @@ sealed class Session : IDisposable
         Kit.Channel = channel;
         Midi = new MidiSource(name, channel, OnMidi);
         Apply(); // fresh processor: a release may have been lost with the old input
-        Log($"MIDI input: {name ?? "any device"}, {(channel is null ? "all channels" : $"channel {channel}")}.");
+        Log(Tf($"MIDI input: {name ?? Tr("any device")}, {(channel is null ? Tr("all channels") : Tf($"channel {channel}"))}."));
     }
 
     /// <summary>Starts a new CSV (never overwrites an existing file).</summary>
@@ -175,7 +176,7 @@ sealed class Session : IDisposable
         _t0 = Stopwatch.GetTimestamp();
         RecordingPath = Path.GetFullPath(path);
         _recorder = writer;
-        Log($"Recording to {RecordingPath}");
+        Log(Tf($"Recording to {RecordingPath}"));
     }
 
     public void StopRecording()
@@ -186,7 +187,7 @@ sealed class Session : IDisposable
         FlushRecords(writer);
         foreach (var line in Stats.ToString().Split('\n')) writer.WriteLine($"# {line}");
         writer.Dispose();
-        Log($"Recording saved: {RecordingPath}");
+        Log(Tf($"Recording saved: {RecordingPath}"));
         RecordingPath = null;
     }
 

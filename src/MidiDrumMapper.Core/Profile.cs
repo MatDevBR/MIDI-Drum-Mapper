@@ -23,11 +23,11 @@ public sealed class Profile
     public static Profile Load(string path)
     {
         var p = JsonSerializer.Deserialize<Profile>(File.ReadAllText(path), Json.Options)
-                ?? throw new InvalidDataException($"{path}: empty profile.");
+                ?? throw new InvalidDataException(Tf($"{path}: empty profile."));
         p.FilePath = Path.GetFullPath(path);
-        if (p.HoldMs is < 1 or > 1000) throw new InvalidDataException($"holdMs must be 1-1000, got {p.HoldMs}.");
+        if (p.HoldMs is < 1 or > 1000) throw new InvalidDataException(Tf($"holdMs must be 1-1000, got {p.HoldMs}."));
         if (p.Layout is { } id && Layouts.Get(id).Group != p.Group)
-            throw new InvalidDataException($"layout {id} needs group {Layouts.Get(id).Group}, got {p.Group}.");
+            throw new InvalidDataException(Tf($"layout {id} needs group {Layouts.Get(id).Group}, got {p.Group}."));
         return p;
     }
 
@@ -37,7 +37,7 @@ public sealed class Profile
     /// <summary>Writes this profile to a new file and makes it the profile's file. Refuses to overwrite one.</summary>
     public void SaveAs(string path)
     {
-        if (File.Exists(path)) throw new IOException($"{Path.GetFileName(path)} already exists.");
+        if (File.Exists(path)) throw new IOException(Tf($"{Path.GetFileName(path)} already exists."));
         FilePath = Path.GetFullPath(path);
         Save();
     }
@@ -48,7 +48,7 @@ public sealed class Profile
         var actions = kit.Actions.ForGroup(Group);
         foreach (var name in Keys.Keys)
             if (!actions.Any(a => a.Name == name))
-                throw new InvalidDataException($"keys: unknown action '{name}' for group {Group}.");
+                throw new InvalidDataException(Tf($"keys: unknown action '{name}' for group {Group}."));
         return actions;
     }
 

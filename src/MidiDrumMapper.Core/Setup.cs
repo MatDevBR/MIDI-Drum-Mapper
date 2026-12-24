@@ -41,8 +41,8 @@ public static class Setup
     public static string Create(string root, DrumKit kit, string kitName, Profile profile, string profileName)
     {
         string drums = Path.Combine(root, "drums", kitName + ".json"), path = Path.Combine(root, "profiles", profileName + ".json");
-        if (File.Exists(drums)) throw new InvalidOperationException($"A drum kit named \"{kitName}\" already exists.");
-        if (File.Exists(path)) throw new InvalidOperationException($"A profile named \"{profileName}\" already exists.");
+        if (File.Exists(drums)) throw new InvalidOperationException(Tf($"A drum kit named \"{kitName}\" already exists."));
+        if (File.Exists(path)) throw new InvalidOperationException(Tf($"A profile named \"{profileName}\" already exists."));
         kit.Save(drums);
         try
         {

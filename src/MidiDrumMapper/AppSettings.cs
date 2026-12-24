@@ -1,4 +1,5 @@
 using System.Text.Json;
+using MidiDrumMapper.Core;
 
 namespace MidiDrumMapper;
 
@@ -42,14 +43,14 @@ static class AppPaths
     }
 }
 
-/// <summary>Remembers the last game profile and an unfinished setup, in settings.json (see <see cref="AppPaths.Local"/>).
+/// <summary>Remembers the last game profile, an unfinished setup and the language picked in the menu, in settings.json (see <see cref="AppPaths.Local"/>).
 /// Losing it is harmless: the next start asks again.</summary>
 static class AppSettings
 {
     /// <summary>Setup step 3 not finished for Profile: the hits heard so far, as "Action:note".</summary>
     public sealed record SetupState(string Profile, List<string> Tested);
 
-    private sealed record Data(string? LastProfile, SetupState? Setup = null);
+    private sealed record Data(string? LastProfile, SetupState? Setup = null, string? Language = null, string? LanguageOver = null);
 
     private static readonly string FilePath = Path.Combine(AppPaths.Local, "settings.json");
 
@@ -80,6 +81,22 @@ static class AppSettings
     /// <summary>The unfinished setup of this profile, or null.</summary>
     public static SetupState? Setup(string profile) =>
         Read().Setup is { } s && string.Equals(s.Profile, Path.GetFullPath(profile), StringComparison.OrdinalIgnoreCase) ? s with { Tested = s.Tested ?? [] } : null;
+
+    /// <summary>What the installer wrote next to the exe (installer\MidiDrumMapper.iss); null in a portable copy.</summary>
+    private static string? InstalledLanguage()
+    {
+        try { return File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "language.txt")).Trim(); }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { return null; }
+    }
+
+    /// <summary>The language to open in: see Lang.Pick.</summary>
+    public static string Language()
+    {
+        var data = Read();
+        return Lang.Pick(data.Language, data.LanguageOver, InstalledLanguage(), System.Globalization.CultureInfo.CurrentUICulture.Name);
+    }
+
+    public static void SaveLanguage(string language) => Write(Read() with { Language = language, LanguageOver = InstalledLanguage() });
 
     /// <summary>One setup at a time: a new one replaces the last; null clears it (Save &amp; Finish).</summary>
     public static void SaveSetup(SetupState? setup) => Write(Read() with { Setup = setup });

@@ -46,15 +46,27 @@ OutputBaseFilename=MIDI-Drum-Mapper-{#AppVersion}-setup-win-x64
 Compression=lzma2/max
 SolidCompression=yes
 
-; No [Languages] section on purpose: the installer is English only, like the app.
+; Asked every time, with the language of the last install (else of Windows) already selected.
+ShowLanguageDialog=yes
+
+; The app opens in the language picked here: it reads language.txt next to the exe (AppSettings.Language).
+[Languages]
+Name: "en"; MessagesFile: "compiler:Default.isl"
+Name: "ptbr"; MessagesFile: "compiler:Languages\BrazilianPortuguese.isl"
+
+[CustomMessages]
+en.StartMenuIcon=Create a Start menu shortcut
+ptbr.StartMenuIcon=Criar atalho no Menu Iniciar
 
 [Tasks]
-Name: "startmenuicon"; Description: "Create a Start menu shortcut"; GroupDescription: "{cm:AdditionalIcons}"
+Name: "startmenuicon"; Description: "{cm:StartMenuIcon}"; GroupDescription: "{cm:AdditionalIcons}"
 Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"; Flags: unchecked
 
 [Files]
 Source: "{#PublishDir}\{#AppExe}"; DestDir: "{app}"; Flags: ignoreversion
 Source: "{#Root}\LICENSE"; DestDir: "{app}"; DestName: "LICENSE.txt"; Flags: ignoreversion
+Source: "{#Root}\installer\language-en.txt"; DestDir: "{app}"; DestName: "language.txt"; Languages: en; Flags: ignoreversion
+Source: "{#Root}\installer\language-pt-BR.txt"; DestDir: "{app}"; DestName: "language.txt"; Languages: ptbr; Flags: ignoreversion
 Source: "{#Root}\installer\THIRD-PARTY-NOTICES.txt"; DestDir: "{app}"; Flags: ignoreversion
 
 [Icons]

@@ -56,7 +56,7 @@ sealed class GameOutputView : Viewbox
         double W = width, X0 = 10, X1 = W - 10;
         if (layout is null)
         {
-            Add(new TextBlock { Text = "No highway for this group.", Foreground = Muted, FontSize = 12, Width = W, TextAlignment = TextAlignment.Center }, 0, YStrike - 10);
+            Add(new TextBlock { Text = Tr("No highway for this group."), Foreground = Muted, FontSize = 12, Width = W, TextAlignment = TextAlignment.Center }, 0, YStrike - 10);
             return;
         }
 
@@ -145,7 +145,7 @@ sealed class GameOutputView : Viewbox
 
     private static void Tip(int i, Layout layout, LaneState s, params FrameworkElement[] targets)
     {
-        string tip = $"{layout.Lanes[i].Name}: key {(s.NoKey ? "missing" : s.Key)}{(s.NoNote ? ", no note bound" : "")}";
+        string tip = (s.NoKey ? Tf($"{layout.Lanes[i].Name}: key missing") : Tf($"{layout.Lanes[i].Name}: key {s.Key}")) + (s.NoNote ? Tr(", no note bound") : "");
         foreach (var t in targets) t.ToolTip = tip;
     }
 

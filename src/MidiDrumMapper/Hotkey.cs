@@ -21,7 +21,7 @@ sealed class Hotkey : IDisposable
             _threadId = GetCurrentThreadId();
             bool ok = Registered = RegisterHotKey(IntPtr.Zero, 1, MOD_CONTROL | MOD_SHIFT | MOD_NOREPEAT, VK_F12);
             ready.Set();
-            if (!ok) { log($"Global hotkey {Description} unavailable (used by another program). Use Enter in this window."); return; }
+            if (!ok) { log(Tf($"Global hotkey {Description} unavailable (used by another program). Use Enter in this window.")); return; }
             while (GetMessage(out var msg, IntPtr.Zero, 0, 0) > 0)
                 if (msg.message == WM_HOTKEY) onPressed();
             UnregisterHotKey(IntPtr.Zero, 1);

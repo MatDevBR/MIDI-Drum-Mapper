@@ -37,7 +37,7 @@ sealed class MidiSource(string? nameFilter, int? channel, Action<MidiMsg> onMess
         if (!first && Environment.TickCount64 - _lastPoll < 1000) return false;
         _lastPoll = Environment.TickCount64;
         bool changed = PollNow(log);
-        if (first && _in is null) log($"Waiting for a MIDI input matching '{nameFilter}'. Connect the kit, or pick another input in MIDI.");
+        if (first && _in is null) log(Tf($"Waiting for a MIDI input matching '{nameFilter}'. Connect the kit, or pick another input in MIDI."));
         return changed;
     }
 
@@ -54,7 +54,7 @@ sealed class MidiSource(string? nameFilter, int? channel, Action<MidiMsg> onMess
         {
             if (devices.Contains(DeviceName!)) return false;
             Close();
-            log($"MIDI device '{DeviceName}' disconnected.");
+            log(Tf($"MIDI device '{DeviceName}' disconnected."));
             return true;
         }
 
@@ -63,16 +63,16 @@ sealed class MidiSource(string? nameFilter, int? channel, Action<MidiMsg> onMess
         {
             var midiIn = new MidiIn(index);
             midiIn.MessageReceived += OnMessage;
-            midiIn.ErrorReceived += (_, e) => log($"MIDI error message 0x{e.RawMessage:X8}");
+            midiIn.ErrorReceived += (_, e) => log(Tf($"MIDI error message 0x{e.RawMessage:X8}"));
             midiIn.Start();
             _in = midiIn;
             DeviceName = devices[index];
-            log($"MIDI device '{DeviceName}' open{(channel is null ? ", all channels" : $", channel {channel}")}.");
+            log(channel is null ? Tf($"MIDI device '{DeviceName}' open, all channels.") : Tf($"MIDI device '{DeviceName}' open, channel {channel}."));
             return true;
         }
         catch (Exception ex)
         {
-            log($"Cannot open MIDI device '{devices[index]}': {ex.Message} (is another program using it?)");
+            log(Tf($"Cannot open MIDI device '{devices[index]}': {ex.Message} (is another program using it?)"));
             return false;
         }
     }

@@ -18,17 +18,16 @@ namespace MidiDrumMapper;
 /// </summary>
 sealed class SupportWindow : Window
 {
-    private const string
-        EntryText = "Support Project",
-        EntryTip = "The app is free. Contributions are optional.",
-        Heading = "Enjoying MIDI Drum Mapper?",
-        Message = "MIDI Drum Mapper is free, with every feature included. If you like it, a voluntary contribution helps keep its development going.",
-        Method = "GITHUB SPONSORS",
-        HowTo = "Scan the code with your phone, or open the page in your browser. You need a GitHub account.",
-        OpenPage = "Sponsor on GitHub",
-        OpenFailed = "Couldn't open the browser. Copy the link above.",
-        Thanks = "Thank you for using the app, with or without a contribution.",
-        CloseText = "Close";
+    private static string EntryText => Tr("Support Project");
+    private static string EntryTip => Tr("The app is free. Contributions are optional.");
+    private static string Heading => Tr("Enjoying MIDI Drum Mapper?");
+    private static string Message => Tr("MIDI Drum Mapper is free, with every feature included. If you like it, a voluntary contribution helps keep its development going.");
+    private static string Method => Tr("GITHUB SPONSORS");
+    private static string HowTo => Tr("Scan the code with your phone, or open the page in your browser. You need a GitHub account.");
+    private static string OpenPage => Tr("Sponsor on GitHub");
+    private static string OpenFailed => Tr("Couldn't open the browser. Copy the link above.");
+    private static string Thanks => Tr("Thank you for using the app, with or without a contribution.");
+    private static string CloseText => Tr("Close");
 
     private const string Url = "https://github.com/sponsors/MatDevBR";
 
@@ -77,7 +76,7 @@ sealed class SupportWindow : Window
         RenderOptions.SetEdgeMode(qr, EdgeMode.Aliased);
         qr.LayoutTransform = new ScaleTransform(4, 4); // 4 px per module: whole pixels at 125, 150 and 175% too
         var tile = new Border { Background = Fg, VerticalAlignment = VerticalAlignment.Top, Margin = new Thickness(0, 0, 20, 0), Child = qr };
-        AutomationProperties.SetName(_link, "GitHub Sponsors link");
+        AutomationProperties.SetName(_link, Tr("GitHub Sponsors link"));
 
         var open = Btn(OpenPage, (_, _) => Open(Url), 0);
         var action = new DockPanel { Height = 34, Margin = new Thickness(0, 8, 0, 0), Children = { open, _error } };

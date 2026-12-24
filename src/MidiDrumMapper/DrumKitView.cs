@@ -193,7 +193,7 @@ sealed class DrumKitView : Viewbox
         Clamp(LP, 106, 10, 12); Clamp(RP, 106, 10, 12); Clamp(LP, 150, 8, 10);
 
         // module on the left post: display, two knobs, the LED
-        Add(new Rectangle { Width = 48, Height = 28, RadiusX = 3, RadiusY = 3, Fill = Surface2, Stroke = DividerStrong, ToolTip = "Drum module: the light blinks on every MIDI message" }, 152, 118);
+        Add(new Rectangle { Width = 48, Height = 28, RadiusX = 3, RadiusY = 3, Fill = Surface2, Stroke = DividerStrong, ToolTip = Tr("Drum module: the light blinks on every MIDI message") }, 152, 118);
         Add(new Rectangle { Width = 26, Height = 10, RadiusX = 1.5, RadiusY = 1.5, Fill = Bg, Stroke = Divider, IsHitTestVisible = false }, 157, 123);
         foreach (double kx in new[] { 160.0, 168.0 }) Add(new Ellipse { Width = 4.4, Height = 4.4, Fill = Surface3, Stroke = DividerStrong, StrokeThickness = 0.8, IsHitTestVisible = false }, kx - 2.2, 137.3);
         _led = Add(new Ellipse { Width = 5.2, Height = 5.2, Fill = Surface3, IsHitTestVisible = false }, 191 - 2.6, 128 - 2.6);
@@ -333,8 +333,8 @@ sealed class DrumKitView : Viewbox
         var name = new TextBlock { Text = pad.Name, FontSize = _nameSize, FontWeight = FontWeights.SemiBold, TextTrimming = TextTrimming.CharacterEllipsis, ToolTip = pad.Name };
         var sub = new TextBlock { FontSize = _subSize, Foreground = Fg2, FontFamily = Mono };
         if (bound.Count > 0) sub.Text = string.Join(" ", bound.Select(n => n.ToString("000")));
-        else if (suggested is { } n) { var (lane, fromKit) = _suggested[n]; sub.Text = fromKit ? $"{n:000}?" : $"GM {n:000}?"; sub.Foreground = Muted; sub.ToolTip = $"{(fromKit ? "Your kit" : "General MIDI")} suggests {n} for {lane}: not confirmed"; }
-        else { sub.Text = "not mapped"; sub.Foreground = Muted; sub.FontFamily = Ui; }
+        else if (suggested is { } n) { var (lane, fromKit) = _suggested[n]; sub.Text = fromKit ? $"{n:000}?" : $"GM {n:000}?"; sub.Foreground = Muted; sub.ToolTip = Tf($"{(fromKit ? Tr("Your kit") : Tr("General MIDI"))} suggests {n} for {lane}: not confirmed"); }
+        else { sub.Text = Tr("not mapped"); sub.Foreground = Muted; sub.FontFamily = Ui; }
         name.TextAlignment = sub.TextAlignment = align;
         // At most maxWidth, never past the canvas edge (a panel outside it would catch clicks beside the kit).
         double width = Math.Min(maxWidth, align switch { TextAlignment.Left => W - x, TextAlignment.Right => x, _ => 2 * Math.Min(x, W - x) });

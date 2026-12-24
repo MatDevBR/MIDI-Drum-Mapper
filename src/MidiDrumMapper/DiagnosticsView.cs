@@ -34,7 +34,7 @@ sealed class DiagnosticsView : DockPanel
             long n = read(stats);
             if (n == Last) return; // colours and text change only when the value does
             Last = n;
-            value.Text = n.ToString("N0", CultureInfo.InvariantCulture);
+            value.Text = n.ToString("N0", Lang.Grouping);
             value.Foreground = n == 0 ? Muted : hot;
             value.FontWeight = strong && n > 0 ? FontWeights.SemiBold : FontWeights.Normal;
         }
@@ -46,29 +46,29 @@ sealed class DiagnosticsView : DockPanel
         Margin = new Thickness(12, 0, 12, 10);
 
         // Bar: recording on the left (button + state), folder, reset on the right.
-        _record = Btn("● Record session", (_, _) => ToggleRecording(), 150);
+        _record = Btn(Tr("● Record session"), (_, _) => ToggleRecording(), 150);
         var bar = new Grid { Height = 40 };
         foreach (var w in new[] { GridLength.Auto, new GridLength(1, GridUnitType.Star), GridLength.Auto, GridLength.Auto })
             bar.ColumnDefinitions.Add(new ColumnDefinition { Width = w });
         Add(bar, Pad(_record, right: 12), 0);
         Add(bar, Pad(_recState, right: 12), 1);
-        Add(bar, Pad(Btn("Open sessions folder", (_, _) => OpenSessions(), 0, variant: "Ghost")), 2);
-        Add(bar, Pad(Btn("Reset counters", (_, _) => _s.Stats.Reset(), 0, variant: "Ghost"), right: 0), 3);
+        Add(bar, Pad(Btn(Tr("Open sessions folder"), (_, _) => OpenSessions(), 0, variant: "Ghost")), 2);
+        Add(bar, Pad(Btn(Tr("Reset counters"), (_, _) => _s.Stats.Reset(), 0, variant: "Ghost"), right: 0), 3);
         SetDock(bar, Dock.Top);
         Children.Add(bar);
 
-        _groups.Children.Add(Group("ACTIVITY", null,
-            Row("MIDI messages", x => x.Received, Fg), Row("Hits", x => x.Hits, Fg), Row("Releases", x => x.Releases, Fg)));
-        _groups.Children.Add(Group("REJECTIONS", Help.Icon("rejections", Help.Rejections, PlacementMode.Top),
-            Row("Too weak (velocity)", x => x.BelowVelocity, Bad), Row("Debounce", x => x.Debounced, Warn),
-            Row("Lane gate", x => x.ActionGate, Warn), Row("No release", x => x.NoEdge, Warn)));
-        _groups.Children.Add(Group("INTEGRITY", Help.Icon("integrity", Help.Integrity, PlacementMode.Top),
-            Row("Send failures", x => x.SendFailures, Bad, strong: true), Row("Key conflicts", x => x.Conflicts, Warn),
-            Row("Not mapped", x => x.Unmapped, Warn), Line("Keys down / up", _keys)));
+        _groups.Children.Add(Group(Tr("ACTIVITY"), null,
+            Row(Tr("MIDI messages"), x => x.Received, Fg), Row(Tr("Hits"), x => x.Hits, Fg), Row(Tr("Releases"), x => x.Releases, Fg)));
+        _groups.Children.Add(Group(Tr("REJECTIONS"), Help.Icon(Tr("rejections"), Help.Rejections, PlacementMode.Top),
+            Row(Tr("Too weak (velocity)"), x => x.BelowVelocity, Bad), Row("Debounce", x => x.Debounced, Warn),
+            Row(Tr("Lane gate"), x => x.ActionGate, Warn), Row(Tr("No release"), x => x.NoEdge, Warn)));
+        _groups.Children.Add(Group(Tr("INTEGRITY"), Help.Icon(Tr("integrity"), Help.Integrity, PlacementMode.Top),
+            Row(Tr("Send failures"), x => x.SendFailures, Bad, strong: true), Row(Tr("Key conflicts"), x => x.Conflicts, Warn),
+            Row(Tr("Not mapped"), x => x.Unmapped, Warn), Line(Tr("Keys down / up"), _keys)));
         _latency.TextWrapping = TextWrapping.Wrap;
         _latency.HorizontalAlignment = HorizontalAlignment.Left;
         _latency.Margin = new Thickness(0, 2, 0, 0);
-        _groups.Children.Add(Group("PERFORMANCE", null, T("MIDI → key latency", 12, Fg2), _latency));
+        _groups.Children.Add(Group(Tr("PERFORMANCE"), null, T(Tr("MIDI → key latency"), 12, Fg2), _latency));
 
         _countersScroll = new ScrollViewer
         {
@@ -76,20 +76,20 @@ sealed class DiagnosticsView : DockPanel
             Content = new Border { Background = Surface1, BorderBrush = Divider, BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(4), Padding = new Thickness(16, 10, 16, 12), Child = _groups },
         };
 
-        _failureHint = T("Windows refused some keys. If the game runs as administrator, run MIDI Drum Mapper as administrator too.", 12, Bad);
+        _failureHint = T(Tr("Windows refused some keys. If the game runs as administrator, run MIDI Drum Mapper as administrator too."), 12, Bad);
         _failureHint.Visibility = Visibility.Collapsed;
         _failureHint.TextWrapping = TextWrapping.Wrap;
         _failureHint.Margin = new Thickness(0, 8, 0, 0);
 
         var logHead = new DockPanel { Margin = new Thickness(0, 14, 0, 6) };
-        var cap = T($"last {MaxLog} lines", 11, Muted);
+        var cap = T(Tf($"last {MaxLog} lines"), 11, Muted);
         DockPanel.SetDock(cap, Dock.Right);
         logHead.Children.Add(cap);
-        logHead.Children.Add(T("Log", 12, Fg2, bold: true));
+        logHead.Children.Add(T(Tr("Log"), 12, Fg2, bold: true));
 
         _log.List.SetResourceReference(ItemsControl.ItemTemplateProperty, "LogRow");
         _log.List.MinHeight = LogMinHeight;
-        AutomationProperties.SetName(_log.List, "Log");
+        AutomationProperties.SetName(_log.List, Tr("Log"));
 
         var body = new Grid();
         foreach (var h in new[] { GridLength.Auto, GridLength.Auto, GridLength.Auto, new GridLength(1, GridUnitType.Star) })
@@ -155,10 +155,10 @@ sealed class DiagnosticsView : DockPanel
         if (down != _down || up != _up)
         {
             (_down, _up) = (down, up);
-            _keys.Text = string.Create(CultureInfo.InvariantCulture, $"{down:N0} / {up:N0}");
+            _keys.Text = string.Create(Lang.Grouping, $"{down:N0} / {up:N0}");
             _keys.Foreground = down == 0 && up == 0 ? Muted : Fg;
         }
-        string latency = stats.LatencyText();
+        string latency = stats.LatencyText(Tf);
         if (latency != _latency.Text) { _latency.Text = latency; _latency.Foreground = latency == "n/a" ? Muted : Fg; }
 
         var hint = Interlocked.Read(ref stats.SendFailures) > 0 ? Visibility.Visible : Visibility.Collapsed;
@@ -168,16 +168,16 @@ sealed class DiagnosticsView : DockPanel
         if (!ReferenceEquals(path, _shownRecording))
         {
             _shownRecording = path;
-            _record.Content = path is null ? "● Record session" : "■ Stop recording";
+            _record.Content = path is null ? Tr("● Record session") : Tr("■ Stop recording");
             _recState.Inlines.Clear();
             if (path is null)
             {
-                _recState.Inlines.Add(new System.Windows.Documents.Run("○ not recording") { Foreground = Muted });
+                _recState.Inlines.Add(new System.Windows.Documents.Run(Tr("○ not recording")) { Foreground = Muted });
                 _recState.ToolTip = null;
             }
             else
             {
-                _recState.Inlines.Add(new System.Windows.Documents.Run("● REC  ") { Foreground = Rec, FontWeight = FontWeights.SemiBold });
+                _recState.Inlines.Add(new System.Windows.Documents.Run(Tr("● REC  ")) { Foreground = Rec, FontWeight = FontWeights.SemiBold });
                 _recState.Inlines.Add(new System.Windows.Documents.Run(System.IO.Path.GetFileName(path)) { Foreground = Fg2, FontFamily = Mono });
                 _recState.ToolTip = path;
             }
@@ -193,18 +193,25 @@ sealed class DiagnosticsView : DockPanel
     internal static Brush LogBrush(string line)
     {
         // Failures: Windows refused a key, the device cannot open or reports an error.
-        if (line.StartsWith("SendInput failed for ", StringComparison.Ordinal)
-            || line.StartsWith("Cannot open MIDI device '", StringComparison.Ordinal)
-            || line.StartsWith("MIDI error message 0x", StringComparison.Ordinal)) return Bad;
+        if (Is(line, "SendInput failed for {0} {1}: {2}")
+            || Is(line, "Cannot open MIDI device '{0}': {1} (is another program using it?)")
+            || Is(line, "MIDI error message 0x{0:X8}")) return Bad;
         // Attention: the input is gone or not there yet, a key overlapped, the hotkey is taken.
-        if ((line.StartsWith("MIDI device '", StringComparison.Ordinal) && line.EndsWith("' disconnected.", StringComparison.Ordinal))
-            || line.StartsWith("Waiting for a MIDI input matching '", StringComparison.Ordinal)
-            || (line.StartsWith("CONFLICT ", StringComparison.Ordinal) && line.EndsWith(" still down, hold extended", StringComparison.Ordinal))
-            || (line.StartsWith("Global hotkey ", StringComparison.Ordinal) && line.EndsWith(" Use Enter in this window.", StringComparison.Ordinal))) return Warn;
+        if (Is(line, "MIDI device '{0}' disconnected.")
+            || Is(line, "Waiting for a MIDI input matching '{0}'. Connect the kit, or pick another input in MIDI.")
+            || Is(line, "CONFLICT {0} still down, hold extended")
+            || Is(line, "Global hotkey {0} unavailable (used by another program). Use Enter in this window.")) return Warn;
         // Verbose trace: "DOWN Z", "UP   Z", "note  38 vel 100  ...".
         if (line.StartsWith("DOWN ", StringComparison.Ordinal) || line.StartsWith("UP   ", StringComparison.Ordinal)
             || (line.StartsWith("note ", StringComparison.Ordinal) && line.Length > 13 && string.CompareOrdinal(line, 8, " vel ", 0, 5) == 0)) return Muted;
         return Fg;
+
+        // The message made from this text (as the log call has it, before translation): same start and same end.
+        static bool Is(string line, string message)
+        {
+            string text = Tr(message);
+            return line.StartsWith(text[..text.IndexOf('{')], StringComparison.Ordinal) && line.EndsWith(text[(text.LastIndexOf('}') + 1)..], StringComparison.Ordinal);
+        }
     }
 
     private string SessionsDir => System.IO.Path.GetFullPath(System.IO.Path.Combine(System.IO.Path.GetDirectoryName(_s.Profile.FilePath)!, "..", "sessions"));

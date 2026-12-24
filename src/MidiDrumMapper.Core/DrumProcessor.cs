@@ -54,7 +54,7 @@ public sealed class DrumProcessor
             foreach (var c in a.Controls)
             {
                 if (c.Mode != DebounceMode.Press)
-                    throw new NotSupportedException($"{a.Name} note {c.Note}: DebounceMode {c.Mode} is not supported yet (only Press).");
+                    throw new NotSupportedException(Tf($"{a.Name} note {c.Note}: DebounceMode {c.Mode} is not supported yet (only Press)."));
                 var cs = new ControlState(c, action);
                 (_byNote[c.Note] ??= []).Add(cs);
                 _all.Add(cs);

@@ -152,6 +152,20 @@ e `settings.json` sob uma pasta só: instalação limpa para testes.
   `v/127f >= PressPoint` equivale a `v >= MinVelocity`, então o comportamento é idêntico ao do YARG e sem
   ambiguidade de arredondamento.
 
+## Idiomas
+
+Inglês e português do Brasil, nas janelas e no instalador. O texto em inglês fica no código e é a chave da tabela
+`Portuguese.Texts` (Core): `Tr("texto")` ou `Tf($"texto {valor}")`. Texto sem tradução aparece em inglês, e `LangTests`
+falha se faltar uma ou se ela perder um valor.
+- **Qual língua** (`Lang.Pick`, chamado em `RunWindows` antes da primeira janela): a escolhida no menu `⋯`
+  (`Language / Idioma`, em `settings.json`); senão a do instalador (`language.txt`); senão a do Windows. Instalar em outra
+  língua que a da instalação anterior passa por cima da escolha do menu (`LanguageOver` guarda a língua do instalador
+  naquele momento). Trocar vale na próxima abertura: os textos são lidos uma vez, ao montar as janelas.
+- **Só em inglês:** linha de comando, CSV da sessão, traço detalhado do dry run e mensagens do .NET.
+- **Arquivos não mudam com a língua.** Os nomes padrão dos pads são traduzidos só na tela (`_zones`); o arquivo da
+  bateria continua com `Snare`.
+- Este documento e o de design citam os textos em inglês, como estão no código.
+
 ## Distribuição
 
 Um build só (`build/release.ps1`), dois pacotes em `artifacts\`, mais `SHA256SUMS.txt`. A versão vem
@@ -159,8 +173,8 @@ só do `<Version>` do csproj; o script roda os testes, publica, confere o `FileV
 - **Instalador** (`installer/MidiDrumMapper.iss`, Inno Setup 7): por usuário por padrão, sem administrador
   (`%LocalAppData%\Programs\MIDI Drum Mapper`), com opção "para todos os usuários" (pede administrador). `AppId` fixo:
   atualizar reusa a pasta e fecha o app aberto. Desinstalar remove só a pasta do programa; os dados ficam em
-  Documentos e `%LocalAppData%\MidiDrumMapper`, fora dela. Só em inglês, como o app (a localização fica para a
-  Fase 4).
+  Documentos e `%LocalAppData%\MidiDrumMapper`, fora dela. O começo da instalação pergunta a língua (inglês ou
+  português do Brasil), e a escolha vira `language.txt` ao lado do exe (ver Idiomas).
 - **Portátil** (ZIP com a pasta `MIDI Drum Mapper\`): um `portable.txt` ao lado do exe põe pastas de dados e
   `settings.json` em `Data\` ao lado do exe (`AppPaths.Portable`), sem tocar em Documentos, sem a busca da pasta
   `profiles` acima do exe. Precedência: `MIDI_DRUM_MAPPER_HOME` > `portable.txt` > normal. Se `Data\` não aceita

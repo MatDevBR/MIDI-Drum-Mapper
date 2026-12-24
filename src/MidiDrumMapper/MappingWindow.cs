@@ -70,7 +70,7 @@ sealed class MappingWindow : Window
 
     private readonly Session _s;
     private readonly StackPanel _cards = new();
-    private readonly TextBlock _device = T("", 12, Fg2), _hold = T("", 13), _unsaved = T("● Unsaved", 12, Warn),
+    private readonly TextBlock _device = T("", 12, Fg2), _hold = T("", 13), _unsaved = T(Tr("● Unsaved"), 12, Warn),
         _signalIdle = new() { FontSize = 13, Foreground = Muted, VerticalAlignment = VerticalAlignment.Center },
         _sigLane = new() { FontSize = 14, Foreground = Muted, TextTrimming = TextTrimming.CharacterEllipsis, VerticalAlignment = VerticalAlignment.Center },
         _sigKey = new() { FontFamily = Mono, FontSize = 13, VerticalAlignment = VerticalAlignment.Center, HorizontalAlignment = HorizontalAlignment.Center },
@@ -82,7 +82,7 @@ sealed class MappingWindow : Window
     private readonly Border _sigOut = new() { BorderThickness = new Thickness(3, 0, 0, 0), BorderBrush = Divider, Padding = new Thickness(10, 0, 8, 0) },
         _sigKeyCap = new() { BorderThickness = new Thickness(1), BorderBrush = DividerStrong, Background = Surface2, CornerRadius = new CornerRadius(4), Padding = new Thickness(7, 0, 7, 0), Height = 24, MinWidth = 28, Margin = new Thickness(8, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center },
         _pendingBar = new() { Background = WarnBg, CornerRadius = new CornerRadius(4), Padding = new Thickness(10, 5, 6, 5), Margin = new Thickness(12, 0, 12, 6) };
-    private readonly Run _capShared = new() { Foreground = Muted }, _capGame = Caption("GAME");
+    private readonly Run _capShared = new() { Foreground = Muted }, _capGame = Caption(Tr("GAME"));
     // SIGNAL: plain TextBlocks side by side (Text only): inline Runs take the slow text path on every strike.
     // Main docked left, verdict fills the rest: a long verdict ends in "…" instead of being cut.
     private readonly DockPanel _signal = new() { VerticalAlignment = VerticalAlignment.Center };
@@ -103,12 +103,13 @@ sealed class MappingWindow : Window
     }
     private readonly Ellipse _conn = new() { Width = 8, Height = 8, Margin = new Thickness(0, 0, 6, 0), VerticalAlignment = VerticalAlignment.Center };
     private readonly Button _output, _save, _acceptAll;
+    private Button? _profileMenu;
     private readonly Border _liveStrip = new() { Height = 2, Background = OutputOn, Visibility = Visibility.Collapsed };
     private readonly DrumKitView _kit = new() { MaxHeight = NarrowKitHeight, VerticalAlignment = VerticalAlignment.Top, Margin = new Thickness(8, 0, 8, 8) };
     private readonly GameOutputView _out = new() { MaxHeight = NarrowKitHeight, VerticalAlignment = VerticalAlignment.Top, Margin = new Thickness(0, 0, 0, 8) };
     private readonly MonitorView _monitor;
     private readonly DiagnosticsView _diag;
-    private readonly StackPanel _rec = new() { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 0, 14, 0), Visibility = Visibility.Collapsed, ToolTip = "Recording a session (Diagnostics)" };
+    private readonly StackPanel _rec = new() { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 0, 14, 0), Visibility = Visibility.Collapsed, ToolTip = Tr("Recording a session (Diagnostics)") };
     private readonly Dictionary<(string Action, int Note), NoteRow> _rows = [];
     private readonly Dictionary<(string Action, int Note), (int Velocity, HitResult Result)> _lastHit = []; // outlives the rows: an edit rebuilds them
     private readonly Dictionary<int, Border> _groups = [], _cells = [];
@@ -220,8 +221,8 @@ sealed class MappingWindow : Window
             int hidden = _chips.Count - shown;
             _more.Visibility = hidden > 0 ? Visibility.Visible : Visibility.Collapsed;
             _more.Content = $"+{hidden}";
-            _more.ToolTip = $"{hidden} more: {string.Join(", ", _chips.Skip(shown).Select(c => c.Label))}";
-            AutomationProperties.SetName(_more, $"{hidden} more");
+            _more.ToolTip = Tf($"{hidden} more: {string.Join(", ", _chips.Skip(shown).Select(c => c.Label))}");
+            AutomationProperties.SetName(_more, Tf($"{hidden} more"));
         }
     }
 
@@ -241,16 +242,16 @@ sealed class MappingWindow : Window
         _output = Btn("", (_, _) => _s.Toggle(), 132);
         _output.Height = 32;
         _output.FontWeight = FontWeights.SemiBold;
-        _output.ToolTip = _s.DryRun ? $"Dry run: keys are logged, never sent to the game. Shortcut: {Hotkey.Description}" : $"Send keys to the game. Shortcut: {Hotkey.Description}";
+        _output.ToolTip = _s.DryRun ? Tf($"Dry run: keys are logged, never sent to the game. Shortcut: {Hotkey.Description}") : Tf($"Send keys to the game. Shortcut: {Hotkey.Description}");
         _layout = Layouts.Infer(_s.Profile) is { } id ? Layouts.Get(id) : null;
         string groupName = _layout?.Name ?? Friendly(_s.Profile.Group.ToString());
         _monitor = new MonitorView(_s.StartTicks, _layout?.Lanes.FirstOrDefault(l => l.Optional)?.Name ?? "");
         _diag = new DiagnosticsView(_s);
-        _save = Btn("Save", (_, _) => Save(), 64);
-        _save.ToolTip = "Save the drum kit and the profile";
+        _save = Btn(Tr("Save"), (_, _) => Save(), 64);
+        _save.ToolTip = Tr("Save the drum kit and the profile");
         _acceptAll = Btn("", (_, _) => Accept(_sugg), 0);
         _acceptAll.Height = 26;
-        _acceptAll.ToolTip = "Bind the notes suggested for every empty lane. Hit each pad to check them.";
+        _acceptAll.ToolTip = Tr("Bind the notes suggested for every empty lane. Hit each pad to check them.");
         _hold.FontFamily = Mono;
         _hold.MinWidth = 50;
         _hold.TextAlignment = TextAlignment.Center;
@@ -272,46 +273,48 @@ sealed class MappingWindow : Window
         {
             var b = Btn(text, (_, _) => { _s.SetHold(_s.HoldMs + delta); _dirty = true; }, 28, variant: "Ghost");
             b.Padding = new Thickness(0);
-            b.ToolTip = delta < 0 ? "Hold 1 ms shorter" : "Hold 1 ms longer";
-            AutomationProperties.SetName(b, delta < 0 ? "Hold shorter" : "Hold longer");
+            b.ToolTip = delta < 0 ? Tr("Hold 1 ms shorter") : Tr("Hold 1 ms longer");
+            AutomationProperties.SetName(b, delta < 0 ? Tr("Hold shorter") : Tr("Hold longer"));
             return b;
         }
 
         FillProfiles();
         FillDevices();
-        _channels.Items.Add("All");
-        for (int ch = 1; ch <= 16; ch++) _channels.Items.Add($"ch {ch}");
+        _channels.Items.Add(Tr("All"));
+        for (int ch = 1; ch <= 16; ch++) _channels.Items.Add(Tf($"ch {ch}"));
         _channels.SelectedIndex = _s.Kit.Channel ?? 0;
         _profiles.SelectionChanged += (_, _) => SwitchProfile();
         _devices.DropDownOpened += (_, _) => FillDevices();
         _devices.SelectionChanged += (_, _) => SetDevice();
         _channels.SelectionChanged += (_, _) => SetDevice();
-        _profiles.ToolTip = "Game profile (opens it in this window)";
-        _devices.ToolTip = "MIDI input";
+        _profiles.ToolTip = Tr("Game profile (opens it in this window)");
+        _devices.ToolTip = Tr("MIDI input");
         _channels.ToolTip = Help.Tip(Help.Channel);
-        AutomationProperties.SetName(_profiles, "Profile");
-        AutomationProperties.SetName(_devices, "MIDI device");
-        AutomationProperties.SetName(_channels, "MIDI channel");
+        AutomationProperties.SetName(_profiles, Tr("Profile"));
+        AutomationProperties.SetName(_devices, Tr("MIDI device"));
+        AutomationProperties.SetName(_channels, Tr("MIDI channel"));
         // The input and channel belong to the kit: while one is being changed, say who else gets it.
         foreach (var box in new[] { _devices, _channels }) box.IsKeyboardFocusWithinChanged += (_, e) => ShowEditing((bool)e.NewValue ? true : null);
 
         var menu = new ContextMenu { Resources = Resources };
-        foreach (var (text, action) in new (string, Action)[] { ("New profile…", NewProfile), ("New drum kit…", NewDrumKit), ("Duplicate…", Duplicate), ("Rename…", Rename), ("Open…", OpenProfile) })
+        foreach (var (text, action) in new (string, Action)[] { (Tr("New profile…"), NewProfile), (Tr("New drum kit…"), NewDrumKit), (Tr("Duplicate…"), Duplicate), (Tr("Rename…"), Rename), (Tr("Open…"), OpenProfile) })
         {
             var item = new MenuItem { Header = text };
             item.Click += (_, _) => action();
             menu.Items.Add(item);
         }
-        var menuButton = Btn("⋯", (_, _) => { }, 28, variant: "Ghost");
+        // Both names, always: whoever opened the app in the wrong language must find it.
+        menu.Items.Add(Item("Language / Idioma", () => Then(_profileMenu!, LanguageItems)));
+        var menuButton = _profileMenu = Btn("⋯", (_, _) => { }, 28, variant: "Ghost");
         menuButton.Padding = new Thickness(0);
-        menuButton.ToolTip = "Profile: new profile or drum kit, duplicate, rename, open";
-        AutomationProperties.SetName(menuButton, "Profile menu");
+        menuButton.ToolTip = Tr("Profile: new profile or drum kit, duplicate, rename, open. Language");
+        AutomationProperties.SetName(menuButton, Tr("Profile menu"));
         menuButton.Click += (_, _) => { menu.PlacementTarget = menuButton; menu.Placement = System.Windows.Controls.Primitives.PlacementMode.Bottom; menu.IsOpen = true; };
 
         // OUTPUT anchors the left over both rows; the groups wrap beside it, so Hold and MIDI share a left edge.
         var groups = new WrapPanel { VerticalAlignment = VerticalAlignment.Center };
-        groups.Children.Add(Group(Pad(Label("Hold"), right: 0), Pad(Help.Icon("hold", Help.Hold), left: 2, right: 2), Step("−", -1), _hold, Step("+", +1)));
-        groups.Children.Add(Group(Label("Profile"), _profiles, Pad(menuButton, left: 2, right: 0)));
+        groups.Children.Add(Group(Pad(Label("Hold"), right: 0), Pad(Help.Icon(Tr("hold"), Help.Hold), left: 2, right: 2), Step("−", -1), _hold, Step("+", +1)));
+        groups.Children.Add(Group(Label(Tr("Profile")), _profiles, Pad(menuButton, left: 2, right: 0)));
         groups.Children.Add(Group(Label("MIDI"), Pad(_devices, right: 6), Pad(_channels, right: 12), _conn, _device));
         _output.VerticalAlignment = VerticalAlignment.Center;
         _output.Margin = new Thickness(0, 0, 16, 0);
@@ -321,7 +324,7 @@ sealed class MappingWindow : Window
             state.Children.Add(new Border
             {
                 BorderBrush = Warn, BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(3), Padding = new Thickness(6, 1, 6, 1), Margin = new Thickness(0, 0, 14, 0),
-                VerticalAlignment = VerticalAlignment.Center, ToolTip = "Dry run: keys are logged, never sent", Child = T("DRY RUN", 11, Warn, bold: true),
+                VerticalAlignment = VerticalAlignment.Center, ToolTip = Tr("Dry run: keys are logged, never sent"), Child = T(Tr("DRY RUN"), 11, Warn, bold: true),
             });
         state.Children.Add(_rec);
         state.Children.Add(_unsaved);
@@ -352,8 +355,8 @@ sealed class MappingWindow : Window
         _signal.Children.Add(DockLeft(_sMain));
         _signal.Children.Add(_sVerdict);
         _signal.Visibility = Visibility.Collapsed;
-        _signalIdle.Text = "No hits yet. Hit a pad.";
-        var sigCaption = new TextBlock { Text = "SIGNAL", FontSize = 11, FontWeight = FontWeights.SemiBold, Foreground = Muted, Margin = new Thickness(0, 0, 14, 0), VerticalAlignment = VerticalAlignment.Center };
+        _signalIdle.Text = Tr("No hits yet. Hit a pad.");
+        var sigCaption = new TextBlock { Text = Tr("SIGNAL"), FontSize = 11, FontWeight = FontWeights.SemiBold, Foreground = Muted, Margin = new Thickness(0, 0, 14, 0), VerticalAlignment = VerticalAlignment.Center };
         var sigLeft = new DockPanel { Children = { DockLeft(sigCaption), new Grid { Children = { _signalIdle, _signal } } } };
         _signalBand = Split(new SizeFence { Child = new Border { Padding = new Thickness(10, 0, 10, 0), ClipToBounds = true, Child = sigLeft } }, _sigOut);
         _signalBand.Background = Surface1;
@@ -369,10 +372,10 @@ sealed class MappingWindow : Window
         _padBand.Visibility = Visibility.Collapsed;
         var signal = new Grid { Height = 40, Margin = new Thickness(12, 8, 12, 6), Children = { _signalBand, _padBand } };
 
-        _kitCaption.Inlines.Add(Caption("KIT INPUT"));
+        _kitCaption.Inlines.Add(Caption(Tr("KIT INPUT")));
         _kitCaption.Inlines.Add(new Run(System.IO.Path.GetFileNameWithoutExtension(_s.Profile.DrumsPath)) { Foreground = Fg, FontWeight = FontWeights.SemiBold });
         _kitCaption.Inlines.Add(_capShared);
-        _kitCaption.ToolTip = $"Drum kit '{_s.Kit.Name}' ({_s.Profile.DrumsPath}).\nShared by every profile on this kit: MIDI input, channel, pads and kick.\nShared by the profiles with the same lanes: each lane's notes, min velocity and debounce.\nKeys and Hold belong to each profile.";
+        _kitCaption.ToolTip = Tf($"Drum kit '{_s.Kit.Name}' ({_s.Profile.DrumsPath}).\nShared by every profile on this kit: MIDI input, channel, pads and kick.\nShared by the profiles with the same lanes: each lane's notes, min velocity and debounce.\nKeys and Hold belong to each profile.");
         ShowEditing(null);
         _outCaption.Inlines.Add(_capGame);
         _outCaption.Inlines.Add(new Run(groupName) { Foreground = Fg, FontWeight = FontWeights.SemiBold }); // the layout's only label on this page
@@ -380,8 +383,8 @@ sealed class MappingWindow : Window
         _unChips = new ChipRow(OpenMenu);
         _unRow.Children.Add(new TextBlock
         {
-            Text = "NO PAD", FontSize = 11, FontWeight = FontWeights.SemiBold, Foreground = Muted, Margin = new Thickness(12, 0, 8, 0), VerticalAlignment = VerticalAlignment.Center,
-            ToolTip = "Notes hit this session that no pad on the drawing sends. A dot means it already feeds that lane. Click one to add it to a pad, make a pad of it or link it to a lane.",
+            Text = Tr("NO PAD"), FontSize = 11, FontWeight = FontWeights.SemiBold, Foreground = Muted, Margin = new Thickness(12, 0, 8, 0), VerticalAlignment = VerticalAlignment.Center,
+            ToolTip = Tr("Notes hit this session that no pad on the drawing sends. A dot means it already feeds that lane. Click one to add it to a pad, make a pad of it or link it to a lane."),
         });
         _unRow.Children.Add(_unChips.Host);
         _kitCaption.VerticalAlignment = VerticalAlignment.Center;
@@ -407,15 +410,15 @@ sealed class MappingWindow : Window
         };
 
         // Setup step 3: shown while the profile the setup created is unfinished (settings.json), until Save & Finish.
-        var finishLater = Btn("Finish later", (_, _) => { _setupShown = false; RefreshSetup(); }, 0, variant: "Ghost");
-        finishLater.ToolTip = "Hide this strip. It comes back the next time this profile opens.";
-        var finish = _finish = Btn("Save & Finish", (_, _) => FinishSetup(), 0);
-        finish.ToolTip = "Save the drum kit and the profile and end the setup";
+        var finishLater = Btn(Tr("Finish later"), (_, _) => { _setupShown = false; RefreshSetup(); }, 0, variant: "Ghost");
+        finishLater.ToolTip = Tr("Hide this strip. It comes back the next time this profile opens.");
+        var finish = _finish = Btn(Tr("Save & Finish"), (_, _) => FinishSetup(), 0);
+        finish.ToolTip = Tr("Save the drum kit and the profile and end the setup");
         _setupBar.Child = new DockPanel
         {
             Children =
             {
-                DockLeft(new StackPanel { Width = 150, VerticalAlignment = VerticalAlignment.Center, Children = { T("SETUP · STEP 3 OF 3", 11, Muted, bold: true), _setupTitle } }),
+                DockLeft(new StackPanel { Width = 150, VerticalAlignment = VerticalAlignment.Center, Children = { T(Tr("SETUP · STEP 3 OF 3"), 11, Muted, bold: true), _setupTitle } }),
                 DockRight(new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center, Children = { Pad(finishLater, right: 6), finish } }),
                 new StackPanel { VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 12, 0), Children = { _setupProgress, _setupHelp } },
             },
@@ -443,13 +446,13 @@ sealed class MappingWindow : Window
         var layoutTag = new TextBlock
         {
             Text = groupName.ToUpperInvariant(), FontSize = 11, FontWeight = FontWeights.SemiBold, Foreground = Muted, Margin = new Thickness(0, 0, 12, 0),
-            VerticalAlignment = VerticalAlignment.Center, ToolTip = $"Active layout: {groupName}",
+            VerticalAlignment = VerticalAlignment.Center, ToolTip = Tf($"Active layout: {groupName}"),
         };
         var tabs = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(4, 0, 0, 0) };
         // One Tab stop for the page tabs; arrow keys move between them, Space selects.
         KeyboardNavigation.SetTabNavigation(tabs, KeyboardNavigationMode.Once);
         KeyboardNavigation.SetDirectionalNavigation(tabs, KeyboardNavigationMode.Cycle);
-        foreach (var (name, page) in new (string, FrameworkElement)[] { ("Mapping", mapping), ("Monitor", _monitor), ("Diagnostics", _diag) })
+        foreach (var (name, page) in new (string, FrameworkElement)[] { (Tr("Mapping"), mapping), (Tr("Monitor"), _monitor), (Tr("Diagnostics"), _diag) })
         {
             var tab = new RadioButton { Content = name };
             tab.SetResourceReference(StyleProperty, "Tab");
@@ -492,7 +495,7 @@ sealed class MappingWindow : Window
         PreviewKeyDown += (_, e) =>
         {
             if (e.Key != Key.Escape) return;
-            if (_learn is not null || _zoneLearn is not null) { _learn = null; StopZone(); _s.Learning = false; _status.Text = "Learning cancelled."; }
+            if (_learn is not null || _zoneLearn is not null) { _learn = null; StopZone(); _s.Learning = false; _status.Text = Tr("Learning cancelled."); }
             else if (_sel is not null) Select(null, [], [], _ => false);
         };
         new DispatcherTimer(TimeSpan.FromMilliseconds(16), DispatcherPriority.Normal, (_, _) => Tick(), Dispatcher).Start();
@@ -533,11 +536,11 @@ sealed class MappingWindow : Window
     {
         TextBlock H(string text, double width = double.NaN) => new() { Text = text, FontSize = 11, FontWeight = FontWeights.SemiBold, Foreground = Muted, Width = width };
         static StackPanel Helped(TextBlock h, Button help, double width) => new() { Orientation = Orientation.Horizontal, Width = width, Children = { h, help } };
-        var min = Helped(H("MIN VELOCITY"), Help.Icon("min velocity", Help.MinVelocity, PlacementMode.Top), MinCol);
+        var min = Helped(H(Tr("MIN VELOCITY")), Help.Icon(Tr("min velocity"), Help.MinVelocity, PlacementMode.Top), MinCol);
         _minCols.Add(min);
-        var cols = Columns(H("PAD"), H("NOTE"), new WrapPanel { Children = { H("LAST HIT", HitCol), min, Helped(H("DEBOUNCE"), Help.Icon("debounce", Help.Debounce, PlacementMode.Top), DebCol) } }, new Border());
+        var cols = Columns(H("PAD"), H(Tr("NOTE")), new WrapPanel { Children = { H(Tr("LAST HIT"), HitCol), min, Helped(H("DEBOUNCE"), Help.Icon(Tr("debounce"), Help.Debounce, PlacementMode.Top), DebCol) } }, new Border());
         cols.Margin = new Thickness(11, 0, 0, 0); // group border 1 + row bar 2 + row padding 8
-        var lane = H("LANE · KEY");
+        var lane = H(Tr("LANE · KEY"));
         var g = Split(cols, new Border { Padding = new Thickness(14, 0, 0, 0), Child = lane }); // lane strip 3 + cell padding 10 + frame 1
         g.Margin = new Thickness(12, 0, 19, 4); // + scroll bar 10, list padding 8, group border 1
         return g;
@@ -553,7 +556,7 @@ sealed class MappingWindow : Window
         FitKitHeight();
         // Narrow windows: the dot alone says connected (its tooltip names the input), so the MIDI group keeps its row.
         _device.Visibility = narrow ? Visibility.Collapsed : Visibility.Visible;
-        if (narrow != _narrow) { _narrow = narrow; _capGame.Text = narrow ? "" : "GAME   "; foreach (var c in _outCols) c.Width = OutWidth; RefreshPending(); } // the highway is drawn at the column width
+        if (narrow != _narrow) { _narrow = narrow; _capGame.Text = narrow ? "" : Tr("GAME   "); foreach (var c in _outCols) c.Width = OutWidth; RefreshPending(); } // the highway is drawn at the column width
         if (wide == _wide) return;
         _wide = wide;
         foreach (var y in _yarg) y.Visibility = wide ? Visibility.Visible : Visibility.Collapsed;
@@ -589,12 +592,13 @@ sealed class MappingWindow : Window
         _kit.Select([]);
 
         // Which pad each note finds (confirmed zone, else a General MIDI suggestion), once per rebuild: strikes only read it.
-        _zones = _s.Kit.Zones();
+        // Default names are translated on screen only: the kit file keeps the English ones.
+        _zones = _s.Kit.Zones().Select(p => p.Piece == PadPiece.Extra ? p : p with { Name = Tr(p.Name) }).ToList();
         Array.Fill(_padOfNote, -1);
         for (int i = 0; i < _zones.Count; i++) foreach (int n in _zones[i].Notes) _padOfNote[n] = i;
         for (int n = 0; n < 128; n++)
-            _padText[n] = _padOfNote[n] is var p and >= 0 ? _zones[p].Name : "no pad"; // a General MIDI guess differs only in grey (PadCell): a "?" on every row of a working profile read as doubt
-        for (int n = 0; n < 128; n++) _sigPad[n] = _padOfNote[n] < 0 ? "no pad" : "pad " + _padText[n];
+            _padText[n] = _padOfNote[n] is var p and >= 0 ? _zones[p].Name : Tr("no pad"); // a General MIDI guess differs only in grey (PadCell): a "?" on every row of a working profile read as doubt
+        for (int n = 0; n < 128; n++) _sigPad[n] = _padOfNote[n] < 0 ? Tr("no pad") : "pad " + _padText[n];
 
         var actions = _s.Actions;
         // Elite has no layout: one lane per action, as before.
@@ -622,7 +626,7 @@ sealed class MappingWindow : Window
         {
             var p = byLane.GetValueOrDefault(_lanes[i].Name);
             dot.Visibility = p is null ? Visibility.Collapsed : Visibility.Visible;
-            dot.ToolTip = p is null ? null : $"{_lanes[i].Name} can't be played yet: {(p.NoNote && p.NoKey ? "no note and no key" : p.NoNote ? "no note" : "no key")}.";
+            dot.ToolTip = p is null ? null : Tf($"{_lanes[i].Name} can't be played yet: {(p.NoNote && p.NoKey ? Tr("no note and no key") : p.NoNote ? Tr("no note") : Tr("no key"))}.");
             if (p is { NoKey: true }) key.BorderBrush = Warn; else key.ClearValue(BorderBrushProperty);
         }
         RefreshSetup(); // before FitCells: a mark takes room beside the name
@@ -638,14 +642,15 @@ sealed class MappingWindow : Window
         var noNote = _pending.Where(p => p.NoNote).Select(p => p.Lane).ToList();
         var noKey = _pending.Where(p => p.NoKey).Select(p => p.Lane).ToList();
         var parts = new List<string>();
-        if (noNote.Count > 0) parts.Add($"{And(noNote)} {(noNote.Count == 1 ? "has" : "have")} no note");
-        if (noKey.Count > 0) parts.Add($"{And(noKey)} {(noKey.Count == 1 ? "has" : "have")} no key");
-        _pendingText.Text = $"{_pending.Count} {(_pending.Count == 1 ? "lane can't" : "lanes can't")} be played yet. {string.Join("; ", parts)}.";
+        if (noNote.Count > 0) parts.Add(noNote.Count == 1 ? Tf($"{noNote[0]} has no note") : Tf($"{And(noNote)} have no note"));
+        if (noKey.Count > 0) parts.Add(noKey.Count == 1 ? Tf($"{noKey[0]} has no key") : Tf($"{And(noKey)} have no key"));
+        string why = string.Join("; ", parts);
+        _pendingText.Text = _pending.Count == 1 ? Tf($"1 lane can't be played yet. {why}.") : Tf($"{_pending.Count} lanes can't be played yet. {why}.");
         int n = _sugg.Select(x => x.Action).Distinct().Count();
-        _acceptAll.Content = $"Accept {n} {(n == 1 ? "suggestion" : "suggestions")}";
+        _acceptAll.Content = n == 1 ? Tr("Accept 1 suggestion") : Tf($"Accept {n} suggestions");
         _acceptAll.Visibility = n > 0 ? Visibility.Visible : Visibility.Collapsed;
 
-        static string And(List<string> xs) => xs.Count == 1 ? xs[0] : string.Join(", ", xs.Take(xs.Count - 1)) + " and " + xs[^1];
+        static string And(List<string> xs) => string.Join(", ", xs.Take(xs.Count - 1)) + Tr(" and ") + xs[^1];
     }
 
     /// <summary>
@@ -665,7 +670,7 @@ sealed class MappingWindow : Window
             bool hit = tested.Contains(_lanes[i].Name);
             mark.Text = !on || _lanes[i].Optional ? "" : hit ? "✓" : pending.Contains(_lanes[i].Name) ? "" : "○";
             mark.Foreground = hit ? Good : Muted;
-            mark.ToolTip = hit ? "Tested: a hit reached this lane" : "Configured: hit the pad to test it";
+            mark.ToolTip = hit ? Tr("Tested: a hit reached this lane") : Tr("Configured: hit the pad to test it");
             mark.Visibility = mark.Text == "" ? Visibility.Collapsed : Visibility.Visible;
         }
         if (!on) return;
@@ -673,14 +678,14 @@ sealed class MappingWindow : Window
         int n = required.Count;
         var missing = required.Select(l => l.Name).Where(l => !tested.Contains(l)).ToList();
         bool ready = _setupReady = missing.Count == 0 && _pending.Count == 0;
-        _setupTitle.Text = ready ? "Ready to play" : "Test your pads";
-        _setupProgress.Text = $"Configured {n - _pending.Count}/{n}  ·  Tested {n - missing.Count}/{n}";
-        const string Hit = "Hit each pad once. A lane gets a ✓ when a hit reaches it.";
-        _setupHelp.Text = ready && !_s.HotkeyRegistered ? $"{Hotkey.Description} is used by another program, so turn Output on here first, then click into the game."
-            : ready ? $"Click into the game first, then press {Hotkey.Description} to turn output on. Press it again to stop."
-            : missing.Count == 0 ? "Every lane was hit. The lanes with an amber dot still need a key."
-            : missing.Count == n ? $"{Hit} Output stays off while you test."
-            : $"{Hit} Not yet: {string.Join(", ", missing)}.";
+        _setupTitle.Text = ready ? Tr("Ready to play") : Tr("Test your pads");
+        _setupProgress.Text = Tf($"Configured {n - _pending.Count}/{n}  ·  Tested {n - missing.Count}/{n}");
+        string hitEach = Tr("Hit each pad once. A lane gets a ✓ when a hit reaches it.");
+        _setupHelp.Text = ready && !_s.HotkeyRegistered ? Tf($"{Hotkey.Description} is used by another program, so turn Output on here first, then click into the game.")
+            : ready ? Tf($"Click into the game first, then press {Hotkey.Description} to turn output on. Press it again to stop.")
+            : missing.Count == 0 ? Tr("Every lane was hit. The lanes with an amber dot still need a key.")
+            : missing.Count == n ? Tf($"{hitEach} Output stays off while you test.")
+            : Tf($"{hitEach} Not yet: {string.Join(", ", missing)}.");
     }
 
     private void FinishSetup()
@@ -689,7 +694,7 @@ sealed class MappingWindow : Window
         _tested = null;
         AppSettings.SaveSetup(null);
         RefreshSetup();
-        _status.Text += " Setup finished.";
+        _status.Text += Tr(" Setup finished.");
     }
 
     private UIElement LaneGroup(int lane, IReadOnlyList<ActionBinding> actions)
@@ -704,18 +709,18 @@ sealed class MappingWindow : Window
         foreach (var g in _sugg.Where(x => l.Actions.Contains(x.Action)).GroupBy(x => x.Action))
             rows.Children.Add(SuggestionRow(g.Key, g.Select(x => x.Note).ToList(), g.All(x => x.FromKit)));
         if (rows.Children.Count == 0)
-            rows.Children.Add(Pad(T(l.Optional ? "Optional. Press +, then hit the pad or pedal that will turn it on." : "No note yet. Press + and hit a pad.", 12, Muted), left: 13, top: 6, bottom: 6));
+            rows.Children.Add(Pad(T(l.Optional ? Tr("Optional. Press +, then hit the pad or pedal that will turn it on.") : Tr("No note yet. Press + and hit a pad."), 12, Muted), left: 13, top: 6, bottom: 6));
 
         // ---- output cell: lane name (+ drum and cymbal glyphs when both feed it, pending dot) | + | key ----
-        var keyBox = new TextBox { Text = _s.Profile.Keys.GetValueOrDefault(l.Actions[0], ""), Width = l.Optional ? 88 : 60 /* "Backspace" */, Height = 24, FontFamily = Mono, FontSize = 12, Tag = "key", ToolTip = "Keyboard key: A-Z, Space, Backspace, D0-D9, F1... Empty = no key." };
-        AutomationProperties.SetName(keyBox, $"Key for {l.Name}");
+        var keyBox = new TextBox { Text = _s.Profile.Keys.GetValueOrDefault(l.Actions[0], ""), Width = l.Optional ? 88 : 60 /* "Backspace" */, Height = 24, FontFamily = Mono, FontSize = 12, Tag = "key", ToolTip = Tr("Keyboard key: A-Z, Space, Backspace, D0-D9, F1... Empty = no key.") };
+        AutomationProperties.SetName(keyBox, Tf($"Key for {l.Name}"));
         keyBox.LostFocus += (_, _) => SetKey(lane, keyBox);
         keyBox.KeyDown += (_, e) => { if (e.Key == Key.Enter) SetKey(lane, keyBox); };
         var add = Btn("+", (_, _) => StartLearn(l.Actions[0], null), 24, variant: "Ghost");
         add.Height = 24;
         add.Padding = new Thickness(0);
-        add.ToolTip = $"Add a note to {l.Name}: then hit the pad";
-        AutomationProperties.SetName(add, $"Add note to {l.Name}");
+        add.ToolTip = Tf($"Add a note to {l.Name}: then hit the pad");
+        AutomationProperties.SetName(add, Tf($"Add note to {l.Name}"));
         var dot = new Ellipse { Width = 7, Height = 7, Fill = Warn, Margin = new Thickness(6, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center, Visibility = Visibility.Collapsed };
         // Left-aligned dock: glyphs and dot sit right after the name and keep their room; trimming is the last resort.
         var name = new DockPanel { HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Center, Children = { DockRight(dot) } };
@@ -725,7 +730,7 @@ sealed class MappingWindow : Window
         title.ToolTip = string.Join(", ", l.Actions.Select(ActionName)); // the YARG actions behind the lane
         StackPanel? glyphs = null;
         if (l.Actions.Count > 1)
-            name.Children.Add(DockRight(glyphs = new StackPanel { Margin = new Thickness(6, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center, Children = { Glyph(false), Glyph(true) }, ToolTip = "Drum and cymbal notes feed this lane" }));
+            name.Children.Add(DockRight(glyphs = new StackPanel { Margin = new Thickness(6, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center, Children = { Glyph(false), Glyph(true) }, ToolTip = Tr("Drum and cymbal notes feed this lane") }));
         var mark = new TextBlock { FontSize = 13, FontWeight = FontWeights.SemiBold, Margin = new Thickness(6, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center, Visibility = Visibility.Collapsed };
         name.Children.Add(DockRight(mark)); // setup step 3: ✓ / ○ (RefreshSetup)
         name.Children.Add(title);
@@ -800,9 +805,9 @@ sealed class MappingWindow : Window
         return new StackPanel
         {
             Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center, Children = { Glyph(pad?.Cymbal == true), name },
-            ToolTip = pad is null ? $"Note {note} is in no pad: add it to one from NO PAD, or with a pad's + Zone. Its lanes work either way"
-                : suggested ? $"Pad name guessed from General MIDI for note {note} ({pad.Name}), not confirmed. The note works in its lanes either way: confirming only labels the drawing."
-                : $"{pad.Name}: zones {string.Join(", ", pad.Notes.Select(n => n.ToString("000")))}",
+            ToolTip = pad is null ? Tf($"Note {note} is in no pad: add it to one from NO PAD, or with a pad's + Zone. Its lanes work either way")
+                : suggested ? Tf($"Pad name guessed from General MIDI for note {note} ({pad.Name}), not confirmed. The note works in its lanes either way: confirming only labels the drawing.")
+                : Tf($"{pad.Name}: zones {string.Join(", ", pad.Notes.Select(n => n.ToString("000")))}"),
         };
     }
 
@@ -812,29 +817,29 @@ sealed class MappingWindow : Window
     /// </summary>
     private UIElement NoteRowUi(int lane, ActionBinding a, ControlBinding c)
     {
-        var id = new TextBlock { FontFamily = Mono, FontSize = 13, VerticalAlignment = VerticalAlignment.Center, ToolTip = $"MIDI note {c.Note} ({ActionName(a.Name)})" };
+        var id = new TextBlock { FontFamily = Mono, FontSize = 13, VerticalAlignment = VerticalAlignment.Center, ToolTip = Tf($"MIDI note {c.Note} ({ActionName(a.Name)})") };
         id.Inlines.Add(new Run($"{c.Note:000}") { Foreground = Fg });
         id.Inlines.Add(new Run($" {Velocity.NoteName(c.Note)}") { Foreground = Fg2, FontSize = 12 });
 
-        var relearn = Btn("Re-learn", (_, _) => StartLearn(a.Name, c.Note), 0, variant: "Ghost");
-        var delete = Btn("Delete", (_, _) => RemoveNote(a.Name, c.Note), 0, variant: "Danger");
+        var relearn = Btn(Tr("Re-learn"), (_, _) => StartLearn(a.Name, c.Note), 0, variant: "Ghost");
+        var delete = Btn(Tr("Delete"), (_, _) => RemoveNote(a.Name, c.Note), 0, variant: "Danger");
         relearn.Height = delete.Height = 24;
         relearn.FontSize = delete.FontSize = 12;
-        relearn.ToolTip = "Replace this note: hit the new pad";
-        delete.ToolTip = "Remove this note from the lane";
-        AutomationProperties.SetName(relearn, $"Re-learn note {c.Note}"); // visible label first, then which row
-        AutomationProperties.SetName(delete, $"Delete note {c.Note}");
+        relearn.ToolTip = Tr("Replace this note: hit the new pad");
+        delete.ToolTip = Tr("Remove this note from the lane");
+        AutomationProperties.SetName(relearn, Tf($"Re-learn note {c.Note}")); // visible label first, then which row
+        AutomationProperties.SetName(delete, Tf($"Delete note {c.Note}"));
         var actions = new StackPanel { Orientation = Orientation.Horizontal, Height = 32, VerticalAlignment = VerticalAlignment.Top, HorizontalAlignment = HorizontalAlignment.Right, Children = { relearn, delete } };
 
         // Live: velocity meter with the Min velocity mark, last value, verdict. Placeholders until the first strike.
-        var meter = new Grid { Width = BarWidth, Height = 12, Margin = new Thickness(0, 0, 8, 0), VerticalAlignment = VerticalAlignment.Center, Background = Brushes.Transparent, ToolTip = "Last velocity. The mark is Min velocity." };
+        var meter = new Grid { Width = BarWidth, Height = 12, Margin = new Thickness(0, 0, 8, 0), VerticalAlignment = VerticalAlignment.Center, Background = Brushes.Transparent, ToolTip = Tr("Last velocity. The mark is Min velocity.") };
         var fill = new Rectangle { Height = 6, RadiusX = 3, RadiusY = 3, Fill = Muted, Width = 0, HorizontalAlignment = HorizontalAlignment.Left };
         var marker = new Rectangle { Fill = Accent, Width = 2, Height = 12, HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(BarWidth * c.MinVelocity / 127, 0, 0, 0) };
         meter.Children.Add(new Border { Height = 6, CornerRadius = new CornerRadius(3), Background = Surface3 });
         meter.Children.Add(fill);
         meter.Children.Add(marker);
         var value = new TextBlock { Text = "—", FontFamily = Mono, FontSize = 12, Foreground = Muted, Width = 28, TextAlignment = TextAlignment.Right, Margin = new Thickness(0, 0, 8, 0), VerticalAlignment = VerticalAlignment.Center };
-        var verdict = T("no hit yet", 12, Muted);
+        var verdict = T(Tr("no hit yet"), 12, Muted);
         verdict.Width = HitCol - BarWidth - 8 - 28 - 8;
         verdict.TextTrimming = TextTrimming.CharacterEllipsis;
         var live = new StackPanel { Orientation = Orientation.Horizontal, Height = 32, Width = HitCol, Children = { meter, value, verdict } };
@@ -849,24 +854,24 @@ sealed class MappingWindow : Window
         _yarg.Add(yargText);
         NoteRow? row = null;
         StackPanel? minColumn = null;
-        minColumn = SliderBox($"Min velocity, note {c.Note}", c.MinVelocity, 1, 127, yargText, v =>
+        minColumn = SliderBox(Tf($"Min velocity, note {c.Note}"), c.MinVelocity, 1, 127, yargText, v =>
         {
             marker.Margin = new Thickness(BarWidth * v / 127, 0, 0, 0);
             row!.MinVelocity = v;
             yargText.Text = $"YARG ≈ {v / 127f:0.0000000}";
-            minColumn!.ToolTip = $"Min velocity: weaker strikes are ignored. {yargText.Text}";
+            minColumn!.ToolTip = Tf($"Min velocity: weaker strikes are ignored. {yargText.Text}");
             UpdateNote(a.Name, c.Note, x => x with { MinVelocity = v, YargPressPoint = null });
         });
         minColumn.Width = _wide == true ? MinCol + YargCol : MinCol;
-        minColumn.ToolTip = $"Min velocity: weaker strikes are ignored. {yarg}";
+        minColumn.ToolTip = Tf($"Min velocity: weaker strikes are ignored. {yarg}");
         _minCols.Add(minColumn);
-        var debounce = SliderBox($"Debounce ms, note {c.Note}", (int)c.DebounceMs, 0, 200, T("ms", 12, Muted), v =>
+        var debounce = SliderBox(Tf($"Debounce ms, note {c.Note}"), (int)c.DebounceMs, 0, 200, T("ms", 12, Muted), v =>
         {
             row!.DebounceMs = v;
             UpdateNote(a.Name, c.Note, x => x with { DebounceMs = v });
         });
         debounce.Width = DebCol;
-        debounce.ToolTip = $"Debounce: repeats of this note sooner than this are ignored (mode {c.Mode})";
+        debounce.ToolTip = Tf($"Debounce: repeats of this note sooner than this are ignored (mode {c.Mode})");
 
         var grid = Columns(PadCell(c.Note, Fg), id, new WrapPanel { Children = { live, minColumn, debounce } }, actions);
         var root = new Border { BorderThickness = new Thickness(2, 0, 0, 0), BorderBrush = Brushes.Transparent, Padding = new Thickness(8, 0, 4, 0), Child = grid, Background = Brushes.Transparent };
@@ -883,33 +888,33 @@ sealed class MappingWindow : Window
         var tag = new Border
         {
             BorderBrush = DividerStrong, BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(3), Padding = new Thickness(5, 0, 5, 1), Margin = new Thickness(0, 0, 8, 0),
-            VerticalAlignment = VerticalAlignment.Center, Child = T(fromKit ? "FROM YOUR KIT" : "GM SUGGESTION", 10, Fg2, bold: true),
-            ToolTip = fromKit ? "This kit already says which pad sends these notes: a zone you saved, or a lane of another mode." : "General MIDI guess: most kits send these notes from this pad.",
+            VerticalAlignment = VerticalAlignment.Center, Child = T(fromKit ? Tr("FROM YOUR KIT") : Tr("GM SUGGESTION"), 10, Fg2, bold: true),
+            ToolTip = fromKit ? Tr("This kit already says which pad sends these notes: a zone you saved, or a lane of another mode.") : Tr("General MIDI guess: most kits send these notes from this pad."),
         };
         // [tag][chips] then the hint, which wraps under the chips only when it does not fit beside them.
         var chips = new StackPanel { Orientation = Orientation.Horizontal, Height = 32, Children = { tag } };
         var line = new WrapPanel { VerticalAlignment = VerticalAlignment.Top, Children = { chips } };
         for (int i = 0; i < notes.Count; i++)
         {
-            var chip = new Grid { Margin = new Thickness(0, 0, 4, 0), VerticalAlignment = VerticalAlignment.Center, ToolTip = $"Note {notes[i]} ({Velocity.NoteName(notes[i])})" };
+            var chip = new Grid { Margin = new Thickness(0, 0, 4, 0), VerticalAlignment = VerticalAlignment.Center, ToolTip = Tf($"Note {notes[i]} ({Velocity.NoteName(notes[i])})") };
             chip.Children.Add(new Rectangle { Stroke = DividerStrong, StrokeDashArray = [3, 2], RadiusX = 3, RadiusY = 3 });
             chip.Children.Add(new TextBlock { Text = $"{notes[i]:000}", FontFamily = Mono, FontSize = 12, Margin = new Thickness(6, 1, 6, 2), Foreground = i == 0 ? Fg : Muted, FontWeight = i == 0 ? FontWeights.SemiBold : FontWeights.Normal });
             chips.Children.Add(chip);
         }
-        var hint = T(fromKit ? "hit the pad to check" : "not confirmed · hit the pad to check", 12, Muted);
+        var hint = T(fromKit ? Tr("hit the pad to check") : Tr("not confirmed · hit the pad to check"), 12, Muted);
         hint.TextTrimming = TextTrimming.CharacterEllipsis;
         hint.Margin = new Thickness(4, 0, 0, 0);
         hint.Padding = new Thickness(0, 4, 0, 4); // a 24 px line when it wraps under the chips
         line.Children.Add(hint);
 
-        var accept = Btn("Accept", (_, _) => Accept(_sugg.Where(x => x.Action == action)), 0);
-        var learn = Btn("Learn", (_, _) => StartLearn(action, null), 0, variant: "Ghost");
+        var accept = Btn(Tr("Accept"), (_, _) => Accept(_sugg.Where(x => x.Action == action)), 0);
+        var learn = Btn(Tr("Learn"), (_, _) => StartLearn(action, null), 0, variant: "Ghost");
         accept.Height = learn.Height = 24;
         accept.FontSize = learn.FontSize = 12;
-        accept.ToolTip = $"Bind these notes (min velocity {Setup.NewNoteMinVelocity}, debounce {Setup.NewNoteDebounceMs} ms; a note another lane already has keeps its own). Hit the pad to check, Re-learn fixes a wrong one.";
-        learn.ToolTip = "Ignore the suggestion: hit the pad to bind its own note";
-        AutomationProperties.SetName(accept, $"Accept suggested notes for {Friendly(action)}");
-        AutomationProperties.SetName(learn, $"Learn a note for {Friendly(action)}");
+        accept.ToolTip = Tf($"Bind these notes (min velocity {Setup.NewNoteMinVelocity}, debounce {Setup.NewNoteDebounceMs} ms; a note another lane already has keeps its own). Hit the pad to check, Re-learn fixes a wrong one.");
+        learn.ToolTip = Tr("Ignore the suggestion: hit the pad to bind its own note");
+        AutomationProperties.SetName(accept, Tf($"Accept suggested notes for {Friendly(action)}"));
+        AutomationProperties.SetName(learn, Tf($"Learn a note for {Friendly(action)}"));
         var buttons = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Top, Height = 32, Children = { Pad(accept, right: 4), learn } };
 
         var pad = PadCell(notes[0], Fg2);
@@ -928,7 +933,7 @@ sealed class MappingWindow : Window
         var slider = new Slider { Minimum = min, Maximum = max, Value = value, Width = 76, IsSnapToTickEnabled = true, TickFrequency = 1, VerticalAlignment = VerticalAlignment.Center };
         var box = new TextBox { Text = value.ToString(), Width = 40, Height = 24, FontFamily = Mono, FontSize = 12, TextAlignment = TextAlignment.Right, Margin = new Thickness(6, 0, 4, 0) };
         AutomationProperties.SetName(slider, name);
-        AutomationProperties.SetName(box, name + " value");
+        AutomationProperties.SetName(box, Tf($"{name} value"));
         slider.ValueChanged += (_, e) =>
         {
             box.Text = ((int)e.NewValue).ToString();
@@ -988,8 +993,8 @@ sealed class MappingWindow : Window
         string name = _zones[pad].Name;
         _padName.Text = name;
         _padName.ToolTip = confirmed.Count == 0 && zones.Count > 0
-            ? $"{name}: no zone confirmed yet. The dashed notes are General MIDI guesses; their lanes work either way."
-            : $"{name}: {(confirmed.Count == 0 ? "no zone yet" : "zones " + string.Join(", ", confirmed.Select(n => n.ToString("000"))))}";
+            ? Tf($"{name}: no zone confirmed yet. The dashed notes are General MIDI guesses; their lanes work either way.")
+            : $"{name}: {(confirmed.Count == 0 ? Tr("no zone yet") : Tr("zones ") + string.Join(", ", confirmed.Select(n => n.ToString("000"))))}";
 
         _padChips.Clear();
         foreach (int n in zones)
@@ -997,23 +1002,23 @@ sealed class MappingWindow : Window
             bool suggested = !confirmed.Contains(n);
             _padChips.Add(ZoneChip(pad, n, suggested), $"{n:000}{(suggested ? "?" : "")} · {Feeds(n)}", t => OpenMenu(t, ZoneMenu(pad, n, suggested, t)));
         }
-        if (zones.Count == 0) _padChips.Add(T("no zone yet · + Zone, then hit it", 12, Muted), "", null);
+        if (zones.Count == 0) _padChips.Add(T(Tr("no zone yet · + Zone, then hit it"), 12, Muted), "", null);
 
         _padButtons.Children.Clear();
         if (confirmed.Count == 0 && zones.Count > 0)
-            _padButtons.Children.Add(BarButton("Save as zones", () => ConfirmZones(pad, zones), $"Label {Notes(zones)} as zones of {name} on the drawing. Nothing is tested and lanes, keys and hits stay the same. Until then they are General MIDI guesses.", variant: null));
-        _padButtons.Children.Add(BarButton("Rename", () => RenamePad(pad), $"Rename {name}"));
-        _padButtons.Children.Add(BarButton("+ Zone", () => StartZone(pad), "Add a zone: then hit it (head, rim, edge, bell). Keys are not sent while waiting.", variant: null));
-        var link = BarButton("Link to lane ▾", null, confirmed.Count > 0 ? $"Link {Notes(confirmed)} to a lane" : "Save or add a zone first", variant: null);
+            _padButtons.Children.Add(BarButton(Tr("Save as zones"), () => ConfirmZones(pad, zones), Tf($"Label {Notes(zones)} as zones of {name} on the drawing. Nothing is tested and lanes, keys and hits stay the same. Until then they are General MIDI guesses."), variant: null));
+        _padButtons.Children.Add(BarButton(Tr("Rename"), () => RenamePad(pad), Tf($"Rename {name}")));
+        _padButtons.Children.Add(BarButton(Tr("+ Zone"), () => StartZone(pad), Tr("Add a zone: then hit it (head, rim, edge, bell). Keys are not sent while waiting."), variant: null));
+        var link = BarButton(Tr("Link to lane ▾"), null, confirmed.Count > 0 ? Tf($"Link {Notes(confirmed)} to a lane") : Tr("Save or add a zone first"), variant: null);
         link.Click += (_, _) => OpenMenu(link, LaneItems(confirmed));
         link.IsEnabled = confirmed.Count > 0;
         ToolTipService.SetShowOnDisabled(link, true);
         _padButtons.Children.Add(link);
-        if (_zones[pad].Piece == PadPiece.Extra) _padButtons.Children.Add(BarButton("Delete", () => DeletePad(pad), $"Delete the pad {name}. Its notes stay on their lanes.", variant: "Danger"));
+        if (_zones[pad].Piece == PadPiece.Extra) _padButtons.Children.Add(BarButton(Tr("Delete"), () => DeletePad(pad), Tf($"Delete the pad {name}. Its notes stay on their lanes."), variant: "Danger"));
 
         var fed = lanes.Order().ToList();
         _padOut.BorderBrush = fed.Count > 0 ? LaneColor(_lanes[fed[0]].Actions[0]) : Divider;
-        _padFeeds.Text = fed.Count == 0 ? "feeds no lane" : "feeds " + string.Join(", ", fed.Select(i => _lanes[i].Name));
+        _padFeeds.Text = fed.Count == 0 ? Tr("feeds no lane") : Tr("feeds ") + string.Join(", ", fed.Select(i => _lanes[i].Name));
         _padFeeds.Foreground = fed.Count == 0 ? Muted : Fg;
         _padFeeds.ToolTip = _padFeeds.Text;
 
@@ -1050,7 +1055,7 @@ sealed class MappingWindow : Window
     private string Feeds(int note)
     {
         var lanes = LanesOf(note).Select(i => _lanes[i].Name).ToList();
-        return lanes.Count == 0 ? "no lane" : string.Join(", ", lanes);
+        return lanes.Count == 0 ? Tr("no lane") : string.Join(", ", lanes);
     }
 
     private IEnumerable<int> LanesOf(int note) => _rows.Values.Where(r => r.Note == note).Select(r => r.Lane).Distinct().Order();
@@ -1069,14 +1074,14 @@ sealed class MappingWindow : Window
             x.Padding = new Thickness(0);
             x.FontSize = 11;
             x.Margin = new Thickness(3, 0, 0, 0);
-            x.ToolTip = $"Take {note:000} off {_zones[pad].Name}. Its lanes keep it.";
-            AutomationProperties.SetName(x, $"Remove zone {note}");
+            x.ToolTip = Tf($"Take {note:000} off {_zones[pad].Name}. Its lanes keep it.");
+            AutomationProperties.SetName(x, Tf($"Remove zone {note}"));
             content.Children.Add(x);
         }
         var chip = Chip(content, suggested);
         chip.ToolTip = suggested
-            ? $"Note {NoteText[note]}: General MIDI guess for {_zones[pad].Name}, not confirmed. Feeds {Feeds(note)} either way."
-            : $"Note {NoteText[note]}: zone of {_zones[pad].Name}. Feeds {Feeds(note)}.";
+            ? Tf($"Note {NoteText[note]}: General MIDI guess for {_zones[pad].Name}, not confirmed. Feeds {Feeds(note)} either way.")
+            : Tf($"Note {NoteText[note]}: zone of {_zones[pad].Name}. Feeds {Feeds(note)}.");
         chip.MouseLeftButtonUp += (_, e) => { OpenMenu(chip, ZoneMenu(pad, note, suggested, chip)); e.Handled = true; };
         return chip;
     }
@@ -1099,10 +1104,10 @@ sealed class MappingWindow : Window
     private IEnumerable<object> ZoneMenu(int pad, int note, bool suggested, UIElement at)
     {
         string name = _zones[pad].Name;
-        yield return Heading($"Note {NoteText[note]} · feeds {Feeds(note)}");
-        if (suggested) yield return Item($"Save as a zone of {name}", () => ConfirmZones(pad, [note]), "Labels the drawing only: the note's lanes and keys stay the same");
-        yield return Item("Link to lane…", () => Then(at, () => LaneItems([note])));
-        if (!suggested) yield return Item($"Remove from {name}", () => RemoveZone(note), "Its lanes keep the note: the zone only says which pad sends it");
+        yield return Heading(Tf($"Note {NoteText[note]} · feeds {Feeds(note)}"));
+        if (suggested) yield return Item(Tf($"Save as a zone of {name}"), () => ConfirmZones(pad, [note]), Tr("Labels the drawing only: the note's lanes and keys stay the same"));
+        yield return Item(Tr("Link to lane…"), () => Then(at, () => LaneItems([note])));
+        if (!suggested) yield return Item(Tf($"Remove from {name}"), () => RemoveZone(note), Tr("Its lanes keep the note: the zone only says which pad sends it"));
     }
 
     // ---------- menus ----------
@@ -1137,17 +1142,17 @@ sealed class MappingWindow : Window
     private IEnumerable<object> LaneItems(IReadOnlyList<int> notes)
     {
         var linked = _rows.Values.Where(r => notes.Contains(r.Note)).Select(r => r.Lane).Distinct().Order().ToList();
-        yield return Heading($"Link {Notes(notes)} to");
+        yield return Heading(Tf($"Link {Notes(notes)} to"));
         if (linked.Count == 0)
         {
             for (int i = 0; i < _lanes.Count; i++) yield return LaneItem(notes, i, replace: false, done: false);
             yield break;
         }
         string now = string.Join(", ", linked.Select(i => _lanes[i].Name));
-        yield return Heading($"MOVE · feeds only the lane picked (now {now})", 6);
+        yield return Heading(Tf($"MOVE · feeds only the lane picked (now {now})"), 6);
         for (int i = 0; i < _lanes.Count; i++)
             yield return LaneItem(notes, i, replace: true, done: linked.Count == 1 && linked[0] == i && notes.All(n => LanesOf(n).Contains(i)));
-        yield return Heading("ALSO LINK · keeps its lanes: one hit, several keys", 6);
+        yield return Heading(Tr("ALSO LINK · keeps its lanes: one hit, several keys"), 6);
         for (int i = 0; i < _lanes.Count; i++)
             if (!linked.Contains(i)) yield return LaneItem(notes, i, replace: false, done: false);
     }
@@ -1168,7 +1173,7 @@ sealed class MappingWindow : Window
         row.Children.Add(key);
         string what = Notes(notes);
         return Item(row, done ? null : () => LinkNotes(notes, lane, replace),
-            replace ? $"{what} will feed only {l.Name}" : $"{l.Name} also gets {what}: one hit presses every lane's key");
+            replace ? Tf($"{what} will feed only {l.Name}") : Tf($"{l.Name} also gets {what}: one hit presses every lane's key"));
     }
 
     // ---------- pad and zone edits (kit edits: shared by every profile on this kit) ----------
@@ -1185,7 +1190,7 @@ sealed class MappingWindow : Window
         if (replaced is { } old) _s.Kit.Unlink([old], l.Actions);
         _dirty = true;
         _s.Apply();
-        Done($"{Notes(notes)} → {l.Name}{(moved.Count > 0 ? $" (moved from {string.Join(", ", moved.Select(m => m.Name))})" : "")}.", WholeKit([.. l.Actions, .. moved.SelectMany(m => m.Actions)]));
+        Done($"{Notes(notes)} → {l.Name}{(moved.Count > 0 ? Tf($" (moved from {string.Join(", ", moved.Select(m => m.Name))})") : "")}.", WholeKit([.. l.Actions, .. moved.SelectMany(m => m.Actions)]));
         BuildCards();
     }
 
@@ -1193,16 +1198,17 @@ sealed class MappingWindow : Window
     {
         foreach (int n in notes.ToList()) _s.Kit.AddZone(pad, n);
         _dirty = true;
-        Done($"{_zones[pad].Name}: {Notes(notes)} saved as {(notes.Count == 1 ? "a zone" : "zones")} (drawing labels, not tested). Lanes and keys unchanged.");
+        Done(notes.Count == 1 ? Tf($"{_zones[pad].Name}: {Notes(notes)} saved as a zone (drawing labels, not tested). Lanes and keys unchanged.")
+            : Tf($"{_zones[pad].Name}: {Notes(notes)} saved as zones (drawing labels, not tested). Lanes and keys unchanged."));
         BuildCards();
     }
 
     private void RemoveZone(int note)
     {
-        string name = _padOfNote[note] is var p and >= 0 ? _zones[p].Name : "its pad";
+        string name = _padOfNote[note] is var p and >= 0 ? _zones[p].Name : Tr("its pad");
         _s.Kit.RemoveZone(note);
         _dirty = true;
-        Done($"{note:000} taken off {name}; its lanes keep it.");
+        Done(Tf($"{note:000} taken off {name}; its lanes keep it."));
         BuildCards();
     }
 
@@ -1210,19 +1216,20 @@ sealed class MappingWindow : Window
     {
         int from = _s.Kit.AddZone(pad, note);
         _dirty = true;
-        Done($"{NoteText[note]} added to {_zones[pad].Name}{(from >= 0 ? $" (moved from {_zones[from].Name})" : "")}.");
+        Done(Tf($"{NoteText[note]} added to {_zones[pad].Name}{(from >= 0 ? Tf($" (moved from {_zones[from].Name})") : "")}."));
         BuildCards();
     }
 
     private void RenamePad(int pad)
     {
         var box = new TextBox { Text = _zones[pad].Name, Width = 260 };
-        AutomationProperties.SetName(box, "Pad name");
-        if (!Ask("Rename pad", new StackPanel { Children = { T("Name", 12, Fg2), Pad(box, top: 4, right: 0) } }, box,
-                () => box.Text.Trim() == "" ? "Type a name." : null)) return;
+        AutomationProperties.SetName(box, Tr("Pad name"));
+        if (!Ask(Tr("Rename pad"), new StackPanel { Children = { T(Tr("Name"), 12, Fg2), Pad(box, top: 4, right: 0) } }, box,
+                () => box.Text.Trim() == "" ? Tr("Type a name.") : null)) return;
+        if (box.Text.Trim() == _zones[pad].Name) return; // unchanged: a translated default name must not reach the file
         _s.Kit.RenamePad(pad, box.Text);
         _dirty = true;
-        Done($"Pad renamed {box.Text.Trim()}.");
+        Done(Tf($"Pad renamed {box.Text.Trim()}."));
         BuildCards();
     }
 
@@ -1230,40 +1237,40 @@ sealed class MappingWindow : Window
     private void CreatePad(int note)
     {
         var name = new TextBox { Width = 260 };
-        var kind = new ComboBox { Width = 260, Margin = new Thickness(0, 4, 0, 0), ItemsSource = new[] { "Drum (tom, snare)", "Cymbal (crash, china, splash)", "Percussion (cowbell, block)" }, SelectedIndex = 0 };
+        var kind = new ComboBox { Width = 260, Margin = new Thickness(0, 4, 0, 0), ItemsSource = new[] { Tr("Drum (tom, snare)"), Tr("Cymbal (crash, china, splash)"), Tr("Percussion (cowbell, block)") }, SelectedIndex = 0 };
         var noteBox = new TextBox { Text = note.ToString(), Width = 60, FontFamily = Mono, HorizontalAlignment = HorizontalAlignment.Left };
-        AutomationProperties.SetName(name, "Pad name");
-        AutomationProperties.SetName(kind, "Pad type");
-        AutomationProperties.SetName(noteBox, "MIDI note");
+        AutomationProperties.SetName(name, Tr("Pad name"));
+        AutomationProperties.SetName(kind, Tr("Pad type"));
+        AutomationProperties.SetName(noteBox, Tr("MIDI note"));
         var body = new StackPanel
         {
             Children =
             {
-                T("Name", 12, Fg2), Pad(name, top: 4, right: 0),
-                Pad(T("Type", 12, Fg2), top: 10), kind,
-                Pad(T("MIDI note (0-127)", 12, Fg2), top: 10), Pad(noteBox, top: 4, right: 0),
+                T(Tr("Name"), 12, Fg2), Pad(name, top: 4, right: 0),
+                Pad(T(Tr("Type"), 12, Fg2), top: 10), kind,
+                Pad(T(Tr("MIDI note (0-127)"), 12, Fg2), top: 10), Pad(noteBox, top: 4, right: 0),
             },
         };
         int n = note;
-        if (!Ask("Create new pad", body, name, () =>
-            name.Text.Trim() == "" ? "Type a name."
-            : !int.TryParse(noteBox.Text.Trim(), out n) || n is < 0 or > 127 ? "The note is a number from 0 to 127."
+        if (!Ask(Tr("Create new pad"), body, name, () =>
+            name.Text.Trim() == "" ? Tr("Type a name.")
+            : !int.TryParse(noteBox.Text.Trim(), out n) || n is < 0 or > 127 ? Tr("The note is a number from 0 to 127.")
             : null)) return;
-        string from = _padOfNote[n] is var p and >= 0 && !_s.Kit.IsSuggested(p, n) ? $" (moved from {_zones[p].Name})" : "";
+        string from = _padOfNote[n] is var p and >= 0 && !_s.Kit.IsSuggested(p, n) ? Tf($" (moved from {_zones[p].Name})") : "";
         _barPad = _s.Kit.CreatePad(name.Text, (PadKind)kind.SelectedIndex, n);
         _dirty = true;
-        Done($"Pad {name.Text.Trim()} created with note {n:000}{from}. It is drawn under the kit.");
+        Done(Tf($"Pad {name.Text.Trim()} created with note {n:000}{from}. It is drawn under the kit."));
         BuildCards();
     }
 
     private void DeletePad(int pad)
     {
         string name = _zones[pad].Name;
-        if (MessageBox.Show(this, $"Delete the pad {name}? Its notes stay on their lanes.", "MIDI Drum Mapper", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
+        if (MessageBox.Show(this, Tf($"Delete the pad {name}? Its notes stay on their lanes."), "MIDI Drum Mapper", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
         HidePadBar();
         _s.Kit.DeletePad(pad);
         _dirty = true;
-        Done($"Pad {name} deleted; its notes stay on their lanes.");
+        Done(Tf($"Pad {name} deleted; its notes stay on their lanes."));
         BuildCards();
     }
 
@@ -1273,7 +1280,7 @@ sealed class MappingWindow : Window
         _zoneLearn = pad;
         _s.Learning = true; // the strike that teaches the zone never reaches the game
         _padIn.BorderBrush = Accent;
-        _status.Text = $"Keys not sent · hit the zone for {_zones[pad].Name} · Esc cancels";
+        _status.Text = Tf($"Keys not sent · hit the zone for {_zones[pad].Name} · Esc cancels");
         _status.Foreground = Accent;
     }
 
@@ -1315,7 +1322,7 @@ sealed class MappingWindow : Window
             var content = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(6, 1, 6, 2), Children = { new TextBlock { Text = $"{n:000}", FontFamily = Mono, FontSize = 12, VerticalAlignment = VerticalAlignment.Center }, count } };
             foreach (int lane in LanesOf(n)) content.Children.Add(LaneDot(lane));
             var chip = Chip(content, dashed: true);
-            chip.ToolTip = $"Note {NoteText[n]}: no pad sends it. Feeds {Feeds(n)}. Click to add it to a pad, make a pad of it or link it to a lane.";
+            chip.ToolTip = Tf($"Note {NoteText[n]}: no pad sends it. Feeds {Feeds(n)}. Click to add it to a pad, make a pad of it or link it to a lane.");
             chip.MouseLeftButtonUp += (_, e) => { OpenMenu(chip, UnassignedMenu(note, chip)); e.Handled = true; };
             _unChips.Add(chip, $"{n:000} · {Feeds(n)}", t => OpenMenu(t, UnassignedMenu(note, t)));
         }
@@ -1329,16 +1336,16 @@ sealed class MappingWindow : Window
     {
         int hits = _unHits.GetValueOrDefault(note);
         bool full = _s.Kit.PadList.Count(p => p.Piece == PadPiece.Extra) >= DrumKit.MaxExtraPads;
-        yield return Heading($"Note {NoteText[note]} · {hits} {(hits == 1 ? "hit" : "hits")} · feeds {Feeds(note)}");
-        yield return Item("Add to pad…", () => Then(at, () => PadItems(note)), "Another zone of a pad (rim, edge, bell)");
-        yield return Item("Create new pad…", full ? null : () => CreatePad(note),
-            full ? $"{DrumKit.MaxExtraPads} extra pads at most" : "A pad of its own (third tom, second crash, cowbell), drawn under the kit");
-        yield return Item("Link to lane…", () => Then(at, () => LaneItems([note])));
+        yield return Heading(hits == 1 ? Tf($"Note {NoteText[note]} · 1 hit · feeds {Feeds(note)}") : Tf($"Note {NoteText[note]} · {hits} hits · feeds {Feeds(note)}"));
+        yield return Item(Tr("Add to pad…"), () => Then(at, () => PadItems(note)), Tr("Another zone of a pad (rim, edge, bell)"));
+        yield return Item(Tr("Create new pad…"), full ? null : () => CreatePad(note),
+            full ? Tf($"{DrumKit.MaxExtraPads} extra pads at most") : Tr("A pad of its own (third tom, second crash, cowbell), drawn under the kit"));
+        yield return Item(Tr("Link to lane…"), () => Then(at, () => LaneItems([note])));
     }
 
     private IEnumerable<object> PadItems(int note)
     {
-        yield return Heading($"Add {note:000} to");
+        yield return Heading(Tf($"Add {note:000} to"));
         for (int i = 0; i < _zones.Count; i++)
         {
             int pad = i;
@@ -1357,7 +1364,7 @@ sealed class MappingWindow : Window
     private void Done(string text, bool wholeKit = true)
     {
         var rest = Affected(wholeKit);
-        _status.Text = text + (rest.Count == 0 ? "" : $"  {(wholeKit ? "Whole kit" : LaneNotes)}: also applies to {string.Join(", ", rest)}.");
+        _status.Text = text + (rest.Count == 0 ? "" : Tf($"  {(wholeKit ? Tr("Whole kit") : LaneNotes)}: also applies to {string.Join(", ", rest)}."));
         _status.ToolTip = _status.Text;
     }
 
@@ -1369,7 +1376,7 @@ sealed class MappingWindow : Window
     /// <summary>True when one of the actions is shared by every group (the kick).</summary>
     private bool WholeKit(IEnumerable<string> actions) => _s.Kit.Actions.Any(a => a.Group is null && actions.Contains(a.Name));
 
-    private string LaneNotes => _s.Profile.Group switch { DrumGroup.FiveLane => "5-lane notes", DrumGroup.FourLane => "4-lane notes", var g => $"{g} notes" };
+    private string LaneNotes => _s.Profile.Group switch { DrumGroup.FiveLane => Tr("5-lane notes"), DrumGroup.FourLane => Tr("4-lane notes"), var g => Tf($"{g} notes") };
 
     /// <summary>The kit caption: how many profiles share the kit; in amber, the ones that get the edit while a kit setting
     /// has the focus or the pad bar is open. wholeKit: see <see cref="Affected"/>; null: nothing is being edited.</summary>
@@ -1379,9 +1386,9 @@ sealed class MappingWindow : Window
         var rest = wholeKit is { } all ? Affected(all) : [];
         _capShared.Foreground = rest.Count > 0 ? Warn : Muted;
         // Only the other profiles, at most three by name: fits from 760 px (the caption tooltip says what is shared).
-        string names = string.Join(", ", rest.Take(3)) + (rest.Count > 3 ? $" +{rest.Count - 3} more" : "");
-        _capShared.Text = rest.Count > 0 ? $"  ·  {(wholeKit == true ? "whole kit" : LaneNotes)}: also applies to {names}"
-            : _kitUsers.Count > 1 ? $"  ·  used by {_kitUsers.Count} profiles" : "  ·  used by this profile only";
+        string names = string.Join(", ", rest.Take(3)) + (rest.Count > 3 ? Tf($" +{rest.Count - 3} more") : "");
+        _capShared.Text = rest.Count > 0 ? Tf($"  ·  {(wholeKit == true ? Tr("whole kit") : LaneNotes)}: also applies to {names}")
+            : _kitUsers.Count > 1 ? Tf($"  ·  used by {_kitUsers.Count} profiles") : Tr("  ·  used by this profile only");
     }
 
     /// <summary>Profiles next to this one that use the same drum kit file (this one included).</summary>
@@ -1412,7 +1419,7 @@ sealed class MappingWindow : Window
     private void RemoveNote(string action, int note)
     {
         UpdateAction(action, a => a with { Controls = a.Controls.Where(c => c.Note != note).ToList() });
-        Done($"Note {note} removed from {LaneName(action)}.", WholeKit([action]));
+        Done(Tf($"Note {note} removed from {LaneName(action)}."), WholeKit([action]));
         BuildCards();
     }
 
@@ -1424,7 +1431,7 @@ sealed class MappingWindow : Window
         _dirty = true;
         _s.Apply();
         BuildCards();
-        Done($"{list.Count} note{(list.Count == 1 ? "" : "s")} added. Hit each pad to check." /* short: the profiles it also applies to follow */, WholeKit(list.Select(x => x.Action)));
+        Done(list.Count == 1 ? Tr("1 note added. Hit each pad to check.") : Tf($"{list.Count} notes added. Hit each pad to check.") /* short: the profiles it also applies to follow */, WholeKit(list.Select(x => x.Action)));
     }
 
     /// <summary>The action behind a lane, as YARG calls it; Star Power is ours, so it goes by the game's name for it.</summary>
@@ -1437,7 +1444,7 @@ sealed class MappingWindow : Window
         StopZone();
         _learn = (action, replace);
         _s.Learning = true; // the strike that teaches the note never reaches the game
-        _status.Text = $"Keys not sent · hit the pad for {LaneName(action)}{(replace is null ? "" : $" (replaces note {replace})")} · Esc cancels";
+        _status.Text = Tf($"Keys not sent · hit the pad for {LaneName(action)}{(replace is null ? "" : Tf($" (replaces note {replace})"))} · Esc cancels");
     }
 
     private void Learn(int note)
@@ -1448,7 +1455,7 @@ sealed class MappingWindow : Window
         var a = _s.Kit.Actions.First(x => x.Name == action);
         if (a.Controls.Any(c => c.Note == note && c.Note != replace))
         {
-            _status.Text = $"Note {note} is already in {LaneName(action)}.";
+            _status.Text = Tf($"Note {note} is already in {LaneName(action)}.");
             return;
         }
         // Star Power on a pad that already plays: the user says which, never both by surprise.
@@ -1465,7 +1472,7 @@ sealed class MappingWindow : Window
                 ? [.. x.Controls, template with { Note = note }]
                 : x.Controls.Select(c => c.Note == replace ? c with { Note = note } : c).ToList(),
         });
-        Done($"Note {note} ({Velocity.NoteName(note)}) → {LaneName(action)}.", WholeKit([action]));
+        Done(Tf($"Note {note} ({Velocity.NoteName(note)}) → {LaneName(action)}."), WholeKit([action]));
         BuildCards();
     }
 
@@ -1473,13 +1480,13 @@ sealed class MappingWindow : Window
     private void AskLink(int note, int lane, int? replaced)
     {
         string name = _lanes[lane].Name, now = Feeds(note);
-        string ask = _status.Text = $"Note {note} already feeds {now}. Pick what to do; Esc changes nothing.";
+        string ask = _status.Text = Tf($"Note {note} already feeds {now}. Pick what to do; Esc changes nothing.");
         OpenMenu(_groups[lane],
         [
-            Heading($"Note {NoteText[note]} already feeds {now}"),
-            Item($"Move to {name}", () => LinkNotes([note], lane, replace: true, replaced), $"{now} no longer gets it"),
-            Item($"Also link to {name}", () => LinkNotes([note], lane, replace: false, replaced), "One hit presses every lane's key"),
-        ], () => { if (_status.Text == ask) _status.Text = $"Nothing changed: note {note} still feeds {now}."; });
+            Heading(Tf($"Note {NoteText[note]} already feeds {now}")),
+            Item(Tf($"Move to {name}"), () => LinkNotes([note], lane, replace: true, replaced), Tf($"{now} no longer gets it")),
+            Item(Tf($"Also link to {name}"), () => LinkNotes([note], lane, replace: false, replaced), Tr("One hit presses every lane's key")),
+        ], () => { if (_status.Text == ask) _status.Text = Tf($"Nothing changed: note {note} still feeds {now}."); });
     }
 
     /// <summary>
@@ -1510,7 +1517,7 @@ sealed class MappingWindow : Window
 
     // ---------- profile and MIDI input ----------
 
-    private const string AnyDevice = "First MIDI input"; // filter null: MidiSource opens the first input found
+    private static string AnyDevice => Tr("First MIDI input"); // filter null: MidiSource opens the first input found
 
     private string ProfileDir => System.IO.Path.GetDirectoryName(_s.Profile.FilePath)!;
 
@@ -1538,7 +1545,7 @@ sealed class MappingWindow : Window
     private bool SaveFirst()
     {
         if (!_dirty) return true;
-        var answer = MessageBox.Show(this, "Save changes to the drum kit and profile first?", "MIDI Drum Mapper", MessageBoxButton.YesNoCancel, MessageBoxImage.Question);
+        var answer = MessageBox.Show(this, Tr("Save changes to the drum kit and profile first?"), "MIDI Drum Mapper", MessageBoxButton.YesNoCancel, MessageBoxImage.Question);
         if (answer == MessageBoxResult.Cancel) return false;
         if (answer == MessageBoxResult.Yes) return Save();
         _dirty = false; // No: this window closes without them
@@ -1551,6 +1558,17 @@ sealed class MappingWindow : Window
         if (SaveFirst() && SetupWindow.NewProfile(this, _s) is { } path) Open(path);
     }
 
+    private IEnumerable<object> LanguageItems()
+    {
+        string open = AppSettings.Language();
+        foreach (var (language, name, saved) in new[]
+        {
+            (Lang.English, "English", "The app will open in English next time."),
+            (Lang.Brazilian, "Português (Brasil)", "O programa vai abrir em português na próxima vez."),
+        })
+            yield return Item(language == open ? name + "  ✓" : name, language == open ? null : () => { AppSettings.SaveLanguage(language); _status.Text = saved; });
+    }
+
     /// <summary>The setup from step 1; runs after this window closes, so the MIDI input is free. Cancel comes back here.</summary>
     private void NewDrumKit()
     {
@@ -1559,21 +1577,21 @@ sealed class MappingWindow : Window
 
     private void Duplicate()
     {
-        if (!SaveFirst() || AskName("Duplicate profile", System.IO.Path.GetFileNameWithoutExtension(_s.Profile.FilePath) + " copy") is not { } path) return;
+        if (!SaveFirst() || AskName(Tr("Duplicate profile"), System.IO.Path.GetFileNameWithoutExtension(_s.Profile.FilePath) + Tr(" copy")) is not { } path) return;
         if (Write(() => { var p = Profile.Load(_s.Profile.FilePath); p.Name = System.IO.Path.GetFileNameWithoutExtension(path); p.SaveAs(path); })) Open(path);
     }
 
     /// <summary>Writes the profile under the new name, then removes the old file (never before the new one exists).</summary>
     private void Rename()
     {
-        if (!SaveFirst() || AskName("Rename profile", System.IO.Path.GetFileNameWithoutExtension(_s.Profile.FilePath)) is not { } path) return;
+        if (!SaveFirst() || AskName(Tr("Rename profile"), System.IO.Path.GetFileNameWithoutExtension(_s.Profile.FilePath)) is not { } path) return;
         string old = _s.Profile.FilePath;
         if (Write(() => { var p = Profile.Load(old); p.Name = System.IO.Path.GetFileNameWithoutExtension(path); p.SaveAs(path); File.Delete(old); })) Open(path);
     }
 
     private void OpenProfile()
     {
-        var dialog = new Microsoft.Win32.OpenFileDialog { Title = "Open a game profile", Filter = "Game profile (*.json)|*.json", InitialDirectory = ProfileDir };
+        var dialog = new Microsoft.Win32.OpenFileDialog { Title = Tr("Open a game profile"), Filter = Tr("Game profile (*.json)|*.json"), InitialDirectory = ProfileDir };
         if (dialog.ShowDialog(this) == true) Open(dialog.FileName);
     }
 
@@ -1588,7 +1606,7 @@ sealed class MappingWindow : Window
         try { write(); return true; }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidDataException or JsonException)
         {
-            _status.Text = $"Profile not written: {ex.Message}";
+            _status.Text = Tf($"Profile not written: {ex.Message}");
             return false;
         }
     }
@@ -1597,15 +1615,15 @@ sealed class MappingWindow : Window
     private string? AskName(string title, string initial)
     {
         var box = new TextBox { Text = initial, Width = 260 };
-        AutomationProperties.SetName(box, "Profile name");
-        var body = new StackPanel { Children = { T("Name", 12, Fg2), Pad(box, top: 4, right: 0) } };
+        AutomationProperties.SetName(box, Tr("Profile name"));
+        var body = new StackPanel { Children = { T(Tr("Name"), 12, Fg2), Pad(box, top: 4, right: 0) } };
         string path = "";
         return Ask(title, body, box, () =>
         {
             string name = box.Text.Trim();
             path = System.IO.Path.Combine(ProfileDir, name + ".json");
-            return name == "" || name.IndexOfAny(System.IO.Path.GetInvalidFileNameChars()) >= 0 ? "Type a name a file can have."
-                : File.Exists(path) ? $"{name}.json already exists."
+            return name == "" || name.IndexOfAny(System.IO.Path.GetInvalidFileNameChars()) >= 0 ? Tr("Type a name a file can have.")
+                : File.Exists(path) ? Tf($"{name}.json already exists.")
                 : null;
         }) ? path : null;
     }
@@ -1627,7 +1645,7 @@ sealed class MappingWindow : Window
             else dialog.DialogResult = true;
         }, 72, variant: "Primary");
         ok.IsDefault = true;
-        var cancel = Btn("Cancel", (_, _) => dialog.DialogResult = false, 72);
+        var cancel = Btn(Tr("Cancel"), (_, _) => dialog.DialogResult = false, 72);
         cancel.IsCancel = true;
         dialog.Content = new StackPanel
         {
@@ -1671,12 +1689,12 @@ sealed class MappingWindow : Window
             _s.Kit.Save(_s.Profile.DrumsPath);
             _s.Profile.Save();
             _dirty = false;
-            _status.Text = $"Saved {System.IO.Path.GetFileName(_s.Profile.DrumsPath)} and {System.IO.Path.GetFileName(_s.Profile.FilePath)}.";
+            _status.Text = Tf($"Saved {System.IO.Path.GetFileName(_s.Profile.DrumsPath)} and {System.IO.Path.GetFileName(_s.Profile.FilePath)}.");
             return true;
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            _status.Text = $"Save failed: {ex.Message}";
+            _status.Text = Tf($"Save failed: {ex.Message}");
             return false;
         }
     }
@@ -1685,7 +1703,7 @@ sealed class MappingWindow : Window
     {
         if (_dirty)
         {
-            var answer = MessageBox.Show(this, "Save changes to the drum kit and profile?", "MIDI Drum Mapper", MessageBoxButton.YesNoCancel, MessageBoxImage.Question);
+            var answer = MessageBox.Show(this, Tr("Save changes to the drum kit and profile?"), "MIDI Drum Mapper", MessageBoxButton.YesNoCancel, MessageBoxImage.Question);
             if (answer == MessageBoxResult.Cancel || (answer == MessageBoxResult.Yes && !Save()))
             {
                 e.Cancel = true;
@@ -1717,13 +1735,13 @@ sealed class MappingWindow : Window
         if (main < 0 && ev.Outcomes.Length > 0) main = 0;
         if (_signalIdle.Visibility == Visibility.Visible) { _signalIdle.Visibility = Visibility.Collapsed; _signal.Visibility = Visibility.Visible; }
         // Two texts per strike (each changed TextBlock costs a measure): context, then the verdict with its numbers.
-        _sMain.Text = string.Concat("note ", NoteText[ev.Note & 127], "   v ", Numbers[ev.Velocity & 127], "   ›   ", _sigPad[ev.Note & 127], "   ›   ");
+        _sMain.Text = string.Concat(Tr("note "), NoteText[ev.Note & 127], "   v ", Numbers[ev.Velocity & 127], "   ›   ", _sigPad[ev.Note & 127], "   ›   ");
 
         if (main < 0)
         {
-            _sVerdict.Text = _suggestedLane.TryGetValue(ev.Note, out var lane) ? $"not mapped   · {(lane.FromKit ? "your kit" : "GM")} suggests {lane.Lane}" : "not mapped";
+            _sVerdict.Text = _suggestedLane.TryGetValue(ev.Note, out var lane) ? Tf($"not mapped   · {(lane.FromKit ? Tr("your kit") : Tr("GM"))} suggests {lane.Lane}") : Tr("not mapped");
             _sVerdict.Foreground = Fg2;
-            SignalOut(null, "no lane", null);
+            SignalOut(null, Tr("no lane"), null);
             return;
         }
         var o = ev.Outcomes[main];
@@ -1731,11 +1749,11 @@ sealed class MappingWindow : Window
         int min = row?.MinVelocity ?? 0;
         (string verdict, string detail, Brush color) = o.Result switch
         {
-            HitResult.Hit => ("HIT", $"   {ev.Velocity} ≥ {min}", Good),
-            HitResult.BelowVelocity => ("too weak", $"   {ev.Velocity} < {min}", Bad),
-            HitResult.Debounced => ("debounce", $" repeat within {row?.DebounceMs ?? 0} ms", Warn),
-            HitResult.ActionGate => ("lane gate", " another note of the lane within 5 ms", Warn),
-            HitResult.NoEdge => ("no release", " since the last hit", Warn),
+            HitResult.Hit => (Tr("HIT"), $"   {ev.Velocity} ≥ {min}", Good),
+            HitResult.BelowVelocity => (Tr("too weak"), $"   {ev.Velocity} < {min}", Bad),
+            HitResult.Debounced => (Tr("debounce"), Tf($" repeat within {row?.DebounceMs ?? 0} ms"), Warn),
+            HitResult.ActionGate => (Tr("lane gate"), Tr(" another note of the lane within 5 ms"), Warn),
+            HitResult.NoEdge => (Tr("no release"), Tr(" since the last hit"), Warn),
             _ => (o.Result.ToString(), "", Fg2),
         };
         _sVerdict.Text = verdict + detail;
@@ -1743,18 +1761,18 @@ sealed class MappingWindow : Window
         int hits = ev.Outcomes.Count(x => x.Result == HitResult.Hit);
         string laneName = LaneName(o.Action) + (hits > 1 ? $" +{hits - 1}" : "");
         // While learning, a hit is judged but never sent (Session.Learning).
-        SignalOut(LaneColor(o.Action), laneName, o.Result == HitResult.Hit ? ev.Keys[main] ?? (_s.Learning ? "not sent" : "no key") : "not sent");
+        SignalOut(LaneColor(o.Action), laneName, o.Result == HitResult.Hit ? ev.Keys[main] ?? (_s.Learning ? Tr("not sent") : Tr("no key")) : Tr("not sent"));
     }
 
     private void SignalOut(Brush? color, string lane, string? key)
     {
+        bool sent = key != Tr("not sent") && key != Tr("no key");
         _sigOut.BorderBrush = color ?? Divider;
         _sigLane.Text = lane;
-        _sigLane.Foreground = color is null ? Muted : key is "not sent" or "no key" ? Fg2 : Fg;
+        _sigLane.Foreground = color is null ? Muted : sent ? Fg : Fg2;
         _sigLane.FontWeight = color is null ? FontWeights.Normal : FontWeights.SemiBold;
         if (key is null) { _sigKeyCap.Visibility = Visibility.Collapsed; return; }
         _sigKeyCap.Visibility = Visibility.Visible;
-        bool sent = key is not ("not sent" or "no key");
         _sigKey.Text = key;
         _sigKey.Foreground = sent ? Fg : Muted;
         _sigKey.FontFamily = sent ? Mono : Ui;
@@ -1776,18 +1794,18 @@ sealed class MappingWindow : Window
         row.Verdict.Foreground = color;
         row.Verdict.Text = result switch
         {
-            HitResult.Hit => "HIT",
-            HitResult.BelowVelocity => "too weak",
-            HitResult.Debounced => "debounce",
-            HitResult.ActionGate => "lane gate",
-            HitResult.NoEdge => "no release",
+            HitResult.Hit => Tr("HIT"),
+            HitResult.BelowVelocity => Tr("too weak"),
+            HitResult.Debounced => Tr("debounce"),
+            HitResult.ActionGate => Tr("lane gate"),
+            HitResult.NoEdge => Tr("no release"),
             _ => result.ToString(),
         };
         row.Verdict.ToolTip = result switch
         {
-            HitResult.BelowVelocity => $"Too weak: {velocity} < {row.MinVelocity}",
-            HitResult.ActionGate => "Lane gate: another note of this lane within 5 ms",
-            HitResult.NoEdge => "No release since the last hit",
+            HitResult.BelowVelocity => Tf($"Too weak: {velocity} < {row.MinVelocity}"),
+            HitResult.ActionGate => Tr("Lane gate: another note of this lane within 5 ms"),
+            HitResult.NoEdge => Tr("No release since the last hit"),
             _ => row.Verdict.Text,
         };
     }
@@ -1843,7 +1861,7 @@ sealed class MappingWindow : Window
             {
                 // Dry run never sends keys: its "on" is amber, never the green of a live output.
                 bool dry = _s.DryRun;
-                _output.Content = on ? dry ? "DRY RUN ON" : "OUTPUT ON" : "OUTPUT OFF";
+                _output.Content = on ? dry ? Tr("DRY RUN ON") : Tr("OUTPUT ON") : Tr("OUTPUT OFF");
                 _output.Background = on ? dry ? WarnBg : OutputOn : OutputOff;
                 _output.Foreground = on ? dry ? Warn : OutputOnFg : OutputOffFg;
                 _output.BorderBrush = on ? dry ? Warn : OutputOn : OutputOffLine;
@@ -1857,21 +1875,21 @@ sealed class MappingWindow : Window
                 // Save & Finish is Primary once there is something to save or every lane is ready, not on an untouched start.
                 if (_dirty || _setupReady) _finish.SetResourceReference(StyleProperty, "Primary"); else _finish.ClearValue(StyleProperty);
             }
-            Title = $"MIDI Drum Mapper - {(on ? _s.DryRun ? "DRY RUN ON" : "OUTPUT ON" : "output off")}{(_dirty ? " *" : "")}";
+            Title = $"MIDI Drum Mapper - {(on ? _s.DryRun ? Tr("DRY RUN ON") : Tr("OUTPUT ON") : Tr("output off"))}{(_dirty ? " *" : "")}";
             _shownOn = on;
             _shownDirty = _dirty;
         }
         bool open = _s.Midi.IsOpen;
         if (open != _shownOpen || !ReferenceEquals(_s.Midi.DeviceName, _shownDevice) || _s.Kit.Channel != _shownChannel)
         {
-            _device.Text = open ? "connected" : "waiting for device";
+            _device.Text = open ? Tr("connected") : Tr("waiting for device");
             _conn.Fill = open ? Good : Bad;
-            _conn.ToolTip = _device.ToolTip = open ? $"{_s.Midi.DeviceName}  ·  ch {_s.Kit.Channel?.ToString() ?? "all"}" : "Waiting for the MIDI device...";
+            _conn.ToolTip = _device.ToolTip = open ? Tf($"{_s.Midi.DeviceName}  ·  ch {_s.Kit.Channel?.ToString() ?? Tr("all")}") : Tr("Waiting for the MIDI device...");
             _shownOpen = open;
             _shownDevice = _s.Midi.DeviceName;
             _shownChannel = _s.Kit.Channel;
         }
-        if (_s.HoldMs != _shownHold) { _hold.Text = $"{_s.HoldMs} ms"; _shownHold = _s.HoldMs; }
+        if (_s.HoldMs != _shownHold) { _hold.Text = Tf($"{_s.HoldMs} ms"); _shownHold = _s.HoldMs; }
         int? learning = _learn is { } l && _laneOf.TryGetValue(l.Action, out int ll) ? ll : null;
         if (learning != _shownLearn)
         {
@@ -1885,11 +1903,11 @@ sealed class MappingWindow : Window
         {
             var st = _s.Stats;
             long failures = Interlocked.Read(ref st.SendFailures);
-            _sumCounts.Text = string.Create(CultureInfo.InvariantCulture, $"{Interlocked.Read(ref st.Received):N0} messages · {Interlocked.Read(ref st.Hits):N0} hits · ");
-            _sumFailures.Text = string.Create(CultureInfo.InvariantCulture, $"{failures:N0} send failures");
+            _sumCounts.Text = Tf(Grouping, $"{Interlocked.Read(ref st.Received):N0} messages · {Interlocked.Read(ref st.Hits):N0} hits · ");
+            _sumFailures.Text = Tf(Grouping, $"{failures:N0} send failures");
             _sumFailures.Foreground = failures > 0 ? Bad : Muted;
-            _sumLatency.Text = " · " + st.LatencyText();
-            _stats.ToolTip = st.ToString();
+            _sumLatency.Text = " · " + st.LatencyText(Tf);
+            _stats.ToolTip = st.Text(Tf);
             _diag.Refresh();
             _lastStats = now;
         }

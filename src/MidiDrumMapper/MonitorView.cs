@@ -15,13 +15,13 @@ sealed class MonitorView : DockPanel
 {
     private const int MaxLines = 500;
     // "N / 500 messages", built once: the count changes on every event.
-    private static readonly string[] CountText = Enumerable.Range(0, MaxLines + 1).Select(i => $"{i} / {MaxLines} messages").ToArray();
+    private static readonly string[] CountText = Enumerable.Range(0, MaxLines + 1).Select(i => Tf($"{i} / {MaxLines} messages")).ToArray();
 
     private readonly TailList _tail = new(MaxLines);
     private readonly Button _pause, _clear;
     private readonly TextBlock _count = T(CountText[0], 12, Muted), _state = new() { FontSize = 12, VerticalAlignment = VerticalAlignment.Center };
     private readonly Border _badge = new() { CornerRadius = new CornerRadius(3), Padding = new Thickness(8, 2, 8, 2), VerticalAlignment = VerticalAlignment.Center };
-    private readonly TextBlock _empty = T("No MIDI messages yet. Hit a pad.", 13, Muted);
+    private readonly TextBlock _empty = T(Tr("No MIDI messages yet. Hit a pad."), 13, Muted);
     private readonly long _t0;
     private readonly string _starPower;
     private bool _paused;
@@ -33,8 +33,8 @@ sealed class MonitorView : DockPanel
         _t0 = startTicks;
         _starPower = starPower.ToUpperInvariant();
         Margin = new Thickness(12, 0, 12, 10);
-        _pause = Btn("Pause", (_, _) => TogglePause(), 84);
-        _clear = Btn("Clear", (_, _) => { _tail.Clear(); Changed(); }, 72, variant: "Ghost");
+        _pause = Btn(Tr("Pause"), (_, _) => TogglePause(), 84);
+        _clear = Btn(Tr("Clear"), (_, _) => { _tail.Clear(); Changed(); }, 72, variant: "Ghost");
 
         var bar = new DockPanel { Height = 40 };
         _badge.Child = _state;
@@ -47,7 +47,7 @@ sealed class MonitorView : DockPanel
         Children.Add(bar);
 
         var header = new Grid { Height = 22, Margin = new Thickness(7, 0, 1, 0) }; // list border 1 + item padding 6
-        string[] names = ["time ms", "ch", "type", "note", "vel", "result"];
+        string[] names = [Tr("time ms"), Tr("ch"), Tr("type"), Tr("note"), Tr("vel"), Tr("result")];
         for (int i = 0; i < names.Length; i++)
         {
             header.ColumnDefinitions.Add(new ColumnDefinition { Width = i < MonitorColumns.Length ? new GridLength(MonitorColumns[i]) : new GridLength(1, GridUnitType.Star) });
@@ -65,7 +65,7 @@ sealed class MonitorView : DockPanel
         row.SetBinding(ToolTipProperty, new System.Windows.Data.Binding()); // the row itself: ToString() runs only when the tooltip opens
         list.ItemTemplate = new DataTemplate { VisualTree = row };
         list.FontSize = 12;
-        AutomationProperties.SetName(list, "MIDI messages");
+        AutomationProperties.SetName(list, Tr("MIDI messages"));
         _empty.HorizontalAlignment = HorizontalAlignment.Center;
         _empty.IsHitTestVisible = false;
         Children.Add(new Grid { Children = { list, _empty } });
@@ -76,7 +76,7 @@ sealed class MonitorView : DockPanel
     {
         _paused = !_paused;
         if (!_paused) _skipped = 0;
-        _pause.Content = _paused ? "Resume" : "Pause";
+        _pause.Content = _paused ? Tr("Resume") : Tr("Pause");
         if (_paused) _pause.SetResourceReference(StyleProperty, "Primary"); else _pause.ClearValue(StyleProperty);
         Changed();
     }
@@ -86,17 +86,17 @@ sealed class MonitorView : DockPanel
         int n = _tail.Count;
         _count.Text = CountText[Math.Min(n, MaxLines)];
         _empty.Visibility = n == 0 ? Visibility.Visible : Visibility.Collapsed;
-        _empty.Text = _paused ? "Paused. New messages are not kept until you resume." : "No MIDI messages yet. Hit a pad.";
+        _empty.Text = _paused ? Tr("Paused. New messages are not kept until you resume.") : Tr("No MIDI messages yet. Hit a pad.");
         if (_paused)
         {
-            _state.Text = _skipped == 0 ? "PAUSED" : $"PAUSED · {_skipped} not shown";
+            _state.Text = _skipped == 0 ? Tr("PAUSED") : Tf($"PAUSED · {_skipped} not shown");
             _state.Foreground = Warn;
             _state.FontWeight = FontWeights.SemiBold;
             _badge.Background = WarnBadge;
         }
         else
         {
-            _state.Text = "● Live";
+            _state.Text = Tr("● Live");
             _state.Foreground = Good;
             _state.FontWeight = FontWeights.Normal;
             _badge.Background = Brushes.Transparent;
@@ -146,21 +146,21 @@ sealed class MonitorRow(UiEvent ev, long t0, string starPower)
     /// <summary>Lanes the note reached (0 for CC and unmapped notes).</summary>
     public int LaneCount => ev.Outcomes.Length;
     /// <summary>Result text when no lane was reached: "value N", "not mapped", "release, not mapped".</summary>
-    public string NoLane => !M.IsNote ? $"value {M.Data2}" : Release ? "release, not mapped" : "not mapped";
+    public string NoLane => !M.IsNote ? Tf($"value {M.Data2}") : Release ? Tr("release, not mapped") : Tr("not mapped");
     public Brush NoLaneBrush => M.IsNote ? Muted : Fg2;
     public Brush LaneBrush(int i) => LaneColor(ev.Outcomes[i].Action);
-    public string LaneName(int i) => ev.Outcomes[i].Action.EndsWith("StarPower", StringComparison.Ordinal) ? starPower : Lanes.GetOrAdd(ev.Outcomes[i].Action, a => Friendly(a).Replace("5-LANE ", "").Replace("4-LANE ", ""));
+    public string LaneName(int i) => ev.Outcomes[i].Action.EndsWith("StarPower", StringComparison.Ordinal) ? starPower : Lanes.GetOrAdd(ev.Outcomes[i].Action, a => Tr(ActionText(a).Replace("5-LANE ", "").Replace("4-LANE ", "")));
 
     public string Result(int i)
     {
         string text = ev.Outcomes[i].Result switch
         {
-            HitResult.Hit => "HIT",
-            HitResult.Release => "release",
-            HitResult.BelowVelocity => "too weak",
-            HitResult.Debounced => "debounce",
-            HitResult.ActionGate => "lane gate",
-            HitResult.NoEdge => "no release",
+            HitResult.Hit => Tr("HIT"),
+            HitResult.Release => Tr("release"),
+            HitResult.BelowVelocity => Tr("too weak"),
+            HitResult.Debounced => Tr("debounce"),
+            HitResult.ActionGate => Tr("lane gate"),
+            HitResult.NoEdge => Tr("no release"),
             var r => r.ToString(),
         };
         return ev.Keys[i] is { } key ? $"{text} → {key}" : text;

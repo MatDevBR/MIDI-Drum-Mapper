@@ -76,6 +76,7 @@ static void ShowError(string text) =>
 // (first start, last one gone) or "New drum kit…": the setup window, whose new profile opens with step 3 in Mapping.
 static int RunWindows(string? path, bool dryRun, string? record)
 {
+    Lang.Set(AppSettings.Language());
     path ??= AppSettings.LastProfile();
     string? back = null; // "New drum kit…" cancelled: the profile it came from
     while (true)
@@ -101,7 +102,7 @@ static int RunWindows(string? path, bool dryRun, string? record)
         try { session = new Session(path, dryRun); }
         catch (Exception ex) when (IsUserError(ex))
         {
-            ShowError($"Cannot open {path}:\n\n{ex.Message}");
+            ShowError(Tf($"Cannot open {path}:\n\n{ex.Message}"));
             path = null;
             continue;
         }
