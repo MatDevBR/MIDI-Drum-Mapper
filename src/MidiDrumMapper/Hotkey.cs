@@ -11,6 +11,7 @@ sealed class Hotkey : IDisposable
 
     private readonly Thread _thread;
     private uint _threadId;
+    public bool Registered { get; private set; }
 
     public Hotkey(Action onPressed, Action<string> log)
     {
@@ -18,7 +19,7 @@ sealed class Hotkey : IDisposable
         _thread = new Thread(() =>
         {
             _threadId = GetCurrentThreadId();
-            bool ok = RegisterHotKey(IntPtr.Zero, 1, MOD_CONTROL | MOD_SHIFT | MOD_NOREPEAT, VK_F12);
+            bool ok = Registered = RegisterHotKey(IntPtr.Zero, 1, MOD_CONTROL | MOD_SHIFT | MOD_NOREPEAT, VK_F12);
             ready.Set();
             if (!ok) { log($"Global hotkey {Description} unavailable (used by another program). Use Enter in this window."); return; }
             while (GetMessage(out var msg, IntPtr.Zero, 0, 0) > 0)

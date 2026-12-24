@@ -57,18 +57,18 @@ sealed class DiagnosticsView : DockPanel
         SetDock(bar, Dock.Top);
         Children.Add(bar);
 
-        _groups.Children.Add(Group("ACTIVITY",
+        _groups.Children.Add(Group("ACTIVITY", null,
             Row("MIDI messages", x => x.Received, Fg), Row("Hits", x => x.Hits, Fg), Row("Releases", x => x.Releases, Fg)));
-        _groups.Children.Add(Group("REJECTIONS",
+        _groups.Children.Add(Group("REJECTIONS", Help.Icon("rejections", Help.Rejections, PlacementMode.Top),
             Row("Too weak (velocity)", x => x.BelowVelocity, Bad), Row("Debounce", x => x.Debounced, Warn),
             Row("Lane gate", x => x.ActionGate, Warn), Row("No release", x => x.NoEdge, Warn)));
-        _groups.Children.Add(Group("INTEGRITY",
+        _groups.Children.Add(Group("INTEGRITY", Help.Icon("integrity", Help.Integrity, PlacementMode.Top),
             Row("Send failures", x => x.SendFailures, Bad, strong: true), Row("Key conflicts", x => x.Conflicts, Warn),
             Row("Not mapped", x => x.Unmapped, Warn), Line("Keys down / up", _keys)));
         _latency.TextWrapping = TextWrapping.Wrap;
         _latency.HorizontalAlignment = HorizontalAlignment.Left;
         _latency.Margin = new Thickness(0, 2, 0, 0);
-        _groups.Children.Add(Group("PERFORMANCE", T("MIDI → key latency", 12, Fg2), _latency));
+        _groups.Children.Add(Group("PERFORMANCE", null, T("MIDI → key latency", 12, Fg2), _latency));
 
         _countersScroll = new ScrollViewer
         {
@@ -117,10 +117,11 @@ sealed class DiagnosticsView : DockPanel
 
     private static TextBlock Value() => new() { FontFamily = Mono, FontSize = 13, Foreground = Muted, Text = "0", VerticalAlignment = VerticalAlignment.Center };
 
-    private static StackPanel Group(string title, params UIElement[] rows)
+    private static StackPanel Group(string title, Button? help, params UIElement[] rows)
     {
         var panel = new StackPanel { Margin = new Thickness(0, 0, 28, 6), HorizontalAlignment = HorizontalAlignment.Left }; // width set in Fit()
-        var head = T(title, 11, Muted, bold: true);
+        var head = new StackPanel { Orientation = Orientation.Horizontal, Children = { T(title, 11, Muted, bold: true) } };
+        if (help is not null) head.Children.Add(help);
         head.Margin = new Thickness(0, 0, 0, 4);
         panel.Children.Add(head);
         foreach (var r in rows) panel.Children.Add(r);

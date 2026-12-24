@@ -60,8 +60,8 @@ public class ProfileTests
     private static DrumKit FixtureKit() => DrumKit.FromYargBinds(YargBindsImporter.Load(Sim.Fixture), Sim.Fixture, "DDRUM", 10);
 
     [Theory]
-    [InlineData("ghwor-5lane.json", 6)]
-    [InlineData("ghwor-4lane.json", 8)]
+    [InlineData("ghwor-5lane.json", 7)]
+    [InlineData("ghwor-4lane.json", 9)]
     public void ShippedProfiles_KeysMatchTheirGroup(string file, int actionCount)
     {
         var p = LoadProfile(file);
@@ -87,7 +87,7 @@ public class DrumKitTests
     public void Import_KeepsAllGroups_AndSaveLoadRoundTrips()
     {
         var kit = DrumKit.FromYargBinds(YargBindsImporter.Load(Sim.Fixture), Sim.Fixture, "DDRUM", 10);
-        Assert.Equal(25, kit.Actions.Count); // Kick + 12 Elite + 7 four-lane + 5 five-lane
+        Assert.Equal(27, kit.Actions.Count); // Kick + 12 Elite + 7 four-lane + 5 five-lane + 2 Star Power
         string path = Path.Combine(Path.GetTempPath(), $"kit-{Guid.NewGuid():N}.json");
         try
         {

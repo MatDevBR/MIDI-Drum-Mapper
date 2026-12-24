@@ -1,0 +1,15 @@
+MIDI Drum Mapper - portable
+
+This file makes MIDI Drum Mapper portable. Your drum kits, profiles, sessions and settings are kept in the Data
+folder next to MidiDrumMapper.exe. Nothing is written to Documents or anywhere else on the computer.
+
+To update: extract the new version and copy your Data folder into it.
+Delete this file to keep your files in Documents\MIDI Drum Mapper instead, like the installed version.
+
+---
+
+Este arquivo deixa o MIDI Drum Mapper portátil. Suas baterias, perfis, sessões e configurações ficam na pasta Data,
+ao lado do MidiDrumMapper.exe. Nada é gravado em Documentos nem em outro lugar do computador.
+
+Para atualizar: extraia a versão nova e copie a sua pasta Data para dentro dela.
+Apague este arquivo para guardar os arquivos em Documentos\MIDI Drum Mapper, como na versão instalada.

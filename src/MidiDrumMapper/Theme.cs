@@ -21,7 +21,25 @@ static partial class Theme
     // Colour only where it means state.
     public static readonly SolidColorBrush Accent = Hex("#4CC2E8"), Good = Hex("#3DD68C"), Bad = Hex("#F0524F"), Warn = Hex("#E8B23A"), Rec = Hex("#E5484D"),
         OutputOn = Hex("#2FB36A"), OutputOnFg = Hex("#0B1A10"), OutputOff = Hex("#2A1D1F"), OutputOffLine = Hex("#5A2A2C"), OutputOffFg = Hex("#E9A9A7"),
-        Bronze = Hex("#8A7443");
+        Bronze = Hex("#8A7443"), WarnBg = Hex("#2E2614"); // WarnBg: notice strips (pending lanes), as the Monitor's PAUSED badge
+
+    // Kit volume, drawn once (never per strike): derived from the neutrals and Bronze, no new hues.
+    public static readonly Brush HeadFill = Vertical(Surface3, Surface2), ShellFill = Vertical(Surface2, Bg);
+    public static readonly SolidColorBrush BronzeTint = Alpha(Bronze, 0.18), BronzeGroove = Alpha(Bronze, 0.35);
+
+    private static Brush Vertical(SolidColorBrush top, SolidColorBrush bottom)
+    {
+        var brush = new LinearGradientBrush(top.Color, bottom.Color, 90);
+        brush.Freeze();
+        return brush;
+    }
+
+    private static SolidColorBrush Alpha(SolidColorBrush b, double opacity)
+    {
+        var brush = new SolidColorBrush(Color.FromArgb((byte)Math.Round(255 * opacity), b.Color.R, b.Color.G, b.Color.B));
+        brush.Freeze();
+        return brush;
+    }
 
     // Alias kept for DrumKitView.
     public static readonly SolidColorBrush Dim = Fg2;

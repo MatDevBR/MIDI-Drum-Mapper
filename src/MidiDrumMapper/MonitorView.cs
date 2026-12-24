@@ -23,12 +23,15 @@ sealed class MonitorView : DockPanel
     private readonly Border _badge = new() { CornerRadius = new CornerRadius(3), Padding = new Thickness(8, 2, 8, 2), VerticalAlignment = VerticalAlignment.Center };
     private readonly TextBlock _empty = T("No MIDI messages yet. Hit a pad.", 13, Muted);
     private readonly long _t0;
+    private readonly string _starPower;
     private bool _paused;
     private int _skipped;
 
-    public MonitorView(long startTicks)
+    /// <summary>starPower: what the open profile's game calls it (Star Power or Overdrive).</summary>
+    public MonitorView(long startTicks, string starPower)
     {
         _t0 = startTicks;
+        _starPower = starPower.ToUpperInvariant();
         Margin = new Thickness(12, 0, 12, 10);
         _pause = Btn("Pause", (_, _) => TogglePause(), 84);
         _clear = Btn("Clear", (_, _) => { _tail.Clear(); Changed(); }, 72, variant: "Ghost");
@@ -112,7 +115,7 @@ sealed class MonitorView : DockPanel
             return;
         }
         int before = _tail.Count;
-        _tail.Add(new MonitorRow(ev, _t0));
+        _tail.Add(new MonitorRow(ev, _t0, _starPower));
         if (before < MaxLines) Changed();
     }
 }
@@ -121,11 +124,11 @@ sealed class MonitorView : DockPanel
 /// One Monitor line. Built for every message, so it only keeps the event: the texts are made when the row is drawn
 /// (virtualized list) and the full line only when its tooltip opens.
 /// </summary>
-sealed class MonitorRow(UiEvent ev, long t0)
+sealed class MonitorRow(UiEvent ev, long t0, string starPower)
 {
     private static readonly string[] Note3 = Enumerable.Range(0, 128).Select(i => i.ToString("000", CultureInfo.InvariantCulture)).ToArray();
     private static readonly string[] NoteNames = Enumerable.Range(0, 128).Select(i => " " + Velocity.NoteName(i)).ToArray();
-    // Several windows (one per profile) run on their own threads.
+    // Several windows (one per profile) run on their own threads. Star Power is not in it: its name depends on the profile.
     private static readonly ConcurrentDictionary<string, string> Lanes = new();
 
     private MidiMsg M => ev.Msg;
@@ -146,7 +149,7 @@ sealed class MonitorRow(UiEvent ev, long t0)
     public string NoLane => !M.IsNote ? $"value {M.Data2}" : Release ? "release, not mapped" : "not mapped";
     public Brush NoLaneBrush => M.IsNote ? Muted : Fg2;
     public Brush LaneBrush(int i) => LaneColor(ev.Outcomes[i].Action);
-    public string LaneName(int i) => Lanes.GetOrAdd(ev.Outcomes[i].Action, a => Friendly(a).Replace("5-LANE ", "").Replace("4-LANE ", ""));
+    public string LaneName(int i) => ev.Outcomes[i].Action.EndsWith("StarPower", StringComparison.Ordinal) ? starPower : Lanes.GetOrAdd(ev.Outcomes[i].Action, a => Friendly(a).Replace("5-LANE ", "").Replace("4-LANE ", ""));
 
     public string Result(int i)
     {

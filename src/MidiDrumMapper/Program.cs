@@ -37,7 +37,7 @@ try
 
     Console.WriteLine("""
         MIDI Drum Mapper
-          (no arguments)                              open the window with the last profile (asks the first time)
+          (no arguments)                              open the window with the last profile (setup the first time)
           --list                                     list MIDI inputs
           --monitor [--device NAME] [--channel N]     show incoming MIDI, send nothing
           --import FILE.yargbinds --out drums/X.json [--device NAME] [--channel N]
@@ -72,27 +72,31 @@ static void HideOwnConsole()
 static void ShowError(string text) =>
     System.Windows.MessageBox.Show(text, "MIDI Drum Mapper", System.Windows.MessageBoxButton.OK, System.Windows.MessageBoxImage.Error);
 
-static string? AskProfile()
-{
-    // Start in the nearest "profiles" folder above the exe (publish\ sits in the repo next to profiles\).
-    string? start = null;
-    for (var d = new DirectoryInfo(AppContext.BaseDirectory); d is not null && start is null; d = d.Parent)
-        if (Directory.Exists(Path.Combine(d.FullName, "profiles"))) start = Path.Combine(d.FullName, "profiles");
-    return MappingWindow.OnSta(() =>
-    {
-        var dialog = new Microsoft.Win32.OpenFileDialog { Title = "MIDI Drum Mapper: choose a game profile", Filter = "Game profile (*.json)|*.json", InitialDirectory = start ?? "" };
-        return dialog.ShowDialog() == true ? dialog.FileName : null;
-    });
-}
-
-// One window per profile; switching profile in the window closes it and opens the next one here.
+// One window per profile; switching profile in the window closes it and opens the next one here. No profile to open
+// (first start, last one gone) or "New drum kit…": the setup window, whose new profile opens with step 3 in Mapping.
 static int RunWindows(string? path, bool dryRun, string? record)
 {
     path ??= AppSettings.LastProfile();
+    string? back = null; // "New drum kit…" cancelled: the profile it came from
     while (true)
     {
-        path ??= AskProfile();
-        if (path is null) return 0;
+        string? note = null;
+        if (path is null or MappingWindow.NewKit)
+        {
+            var setup = SetupWindow.Run(offerProfiles: path is null);
+            if (setup is null)
+            {
+                if (back is null) return 0; // first start closed: nothing written, the setup shows again next time
+                path = back;
+            }
+            else
+            {
+                path = setup.Profile;
+                note = setup.Note;
+                if (setup.Created) AppSettings.SaveSetup(new AppSettings.SetupState(path, []));
+            }
+            back = null;
+        }
         Session session;
         try { session = new Session(path, dryRun); }
         catch (Exception ex) when (IsUserError(ex))
@@ -102,6 +106,7 @@ static int RunWindows(string? path, bool dryRun, string? record)
             continue;
         }
         AppSettings.SaveLastProfile(path);
+        if (note is not null) session.Log(note);
         using (session)
         {
             try
@@ -109,7 +114,9 @@ static int RunWindows(string? path, bool dryRun, string? record)
                 if (record is not null) session.StartRecording(record);
                 record = null;
                 if (dryRun) session.Toggle(); // nothing is sent in a dry run, so show the keys from the start
+                string current = path;
                 path = MappingWindow.Run(session);
+                if (path == MappingWindow.NewKit) back = current;
             }
             catch (Exception ex)
             {

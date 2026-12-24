@@ -2,31 +2,85 @@ using System.Text.Json;
 
 namespace MidiDrumMapper;
 
-/// <summary>Remembers the last game profile, in %LocalAppData%\MidiDrumMapper\settings.json. Losing it is harmless.</summary>
-static class AppSettings
+/// <summary>
+/// Where the user's files go: Documents\MIDI Drum Mapper\drums and \profiles (Documents may be redirected, e.g. by
+/// OneDrive), else %LocalAppData%\MidiDrumMapper when Documents can't be written (Controlled folder access, sync
+/// errors). MIDI_DRUM_MAPPER_HOME puts all of it, settings included, under one folder: a clean install for tests.
+/// Portable (a portable.txt next to the exe, the ZIP release): all of it in Data\ next to the exe, nothing elsewhere.
+/// </summary>
+static class AppPaths
 {
-    private sealed record Data(string? LastProfile);
+    private static readonly string? Home = Environment.GetEnvironmentVariable("MIDI_DRUM_MAPPER_HOME") is { Length: > 0 } h ? Path.GetFullPath(h) : null;
 
-    private static readonly string FilePath =
-        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "MidiDrumMapper", "settings.json");
+    /// <summary>The Data folder of a portable copy, or null when installed (or in tests, which set the home).</summary>
+    public static string? Portable { get; } = Home is null && File.Exists(Path.Combine(AppContext.BaseDirectory, "portable.txt"))
+        ? Path.Combine(AppContext.BaseDirectory, "Data") : null;
 
-    /// <summary>The last profile opened, or null if none or the file is gone.</summary>
-    public static string? LastProfile()
+    /// <summary>%LocalAppData%\MidiDrumMapper: settings.json, and the files when Documents fails.</summary>
+    public static string Local { get; } = Portable ?? (Home is not null ? Path.Combine(Home, "LocalAppData", "MidiDrumMapper")
+        : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "MidiDrumMapper"));
+
+    /// <summary>Folders a new kit and profile may be written to, in order: Documents first.</summary>
+    public static IReadOnlyList<string> Roots { get; } = Portable is not null ? [Portable] : Documents() is { } d ? [d, Local] : [Local];
+
+    private static string? Documents()
     {
-        try
-        {
-            return JsonSerializer.Deserialize<Data>(File.ReadAllText(FilePath))?.LastProfile is { } p && File.Exists(p) ? p : null;
-        }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException) { return null; }
+        string docs = Home is not null ? Path.Combine(Home, "Documents") : Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
+        return docs == "" ? null : Path.Combine(docs, "MIDI Drum Mapper");
     }
 
-    public static void SaveLastProfile(string path)
+    /// <summary>Folders that may hold the user's profiles: both data folders, the "profiles" folder nearest above the
+    /// exe (publish\ sits in the repo next to profiles\) and the last profile's folder. Existing ones only.</summary>
+    public static IEnumerable<string> ProfileDirs()
+    {
+        var dirs = Roots.Select(r => Path.Combine(r, "profiles")).ToList();
+        if (Home is null && Portable is null)
+            for (var d = new DirectoryInfo(AppContext.BaseDirectory); d is not null; d = d.Parent)
+                if (Directory.Exists(Path.Combine(d.FullName, "profiles"))) { dirs.Add(Path.Combine(d.FullName, "profiles")); break; }
+        if (AppSettings.LastProfileDir() is { } last) dirs.Add(last);
+        return dirs.Where(Directory.Exists).Select(Path.GetFullPath).Distinct(StringComparer.OrdinalIgnoreCase);
+    }
+}
+
+/// <summary>Remembers the last game profile and an unfinished setup, in settings.json (see <see cref="AppPaths.Local"/>).
+/// Losing it is harmless: the next start asks again.</summary>
+static class AppSettings
+{
+    /// <summary>Setup step 3 not finished for Profile: the hits heard so far, as "Action:note".</summary>
+    public sealed record SetupState(string Profile, List<string> Tested);
+
+    private sealed record Data(string? LastProfile, SetupState? Setup = null);
+
+    private static readonly string FilePath = Path.Combine(AppPaths.Local, "settings.json");
+
+    private static Data Read()
+    {
+        try { return JsonSerializer.Deserialize<Data>(File.ReadAllText(FilePath)) ?? new(null); }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException) { return new(null); }
+    }
+
+    private static void Write(Data data)
     {
         try
         {
-            Directory.CreateDirectory(Path.GetDirectoryName(FilePath)!);
-            File.WriteAllText(FilePath, JsonSerializer.Serialize(new Data(Path.GetFullPath(path))));
+            Directory.CreateDirectory(AppPaths.Local);
+            File.WriteAllText(FilePath, JsonSerializer.Serialize(data));
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { /* next start asks again */ }
     }
+
+    /// <summary>The last profile opened, or null if none or the file is gone.</summary>
+    public static string? LastProfile() => Read().LastProfile is { } p && File.Exists(p) ? p : null;
+
+    /// <summary>The folder of the last profile, even when the file itself is gone (its neighbours may be there).</summary>
+    public static string? LastProfileDir() => Read().LastProfile is { } p ? Path.GetDirectoryName(p) : null;
+
+    public static void SaveLastProfile(string path) => Write(Read() with { LastProfile = Path.GetFullPath(path) });
+
+    /// <summary>The unfinished setup of this profile, or null.</summary>
+    public static SetupState? Setup(string profile) =>
+        Read().Setup is { } s && string.Equals(s.Profile, Path.GetFullPath(profile), StringComparison.OrdinalIgnoreCase) ? s with { Tested = s.Tested ?? [] } : null;
+
+    /// <summary>One setup at a time: a new one replaces the last; null clears it (Save &amp; Finish).</summary>
+    public static void SaveSetup(SetupState? setup) => Write(Read() with { Setup = setup });
 }

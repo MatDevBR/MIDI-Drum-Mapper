@@ -37,9 +37,13 @@ sealed class Session : IDisposable
     public string? RecordingPath { get; private set; }
     /// <summary>Stopwatch timestamp when the session started (time origin of the MIDI Monitor).</summary>
     public long StartTicks { get; } = Stopwatch.GetTimestamp();
+    /// <summary>While the window waits for a pad (learn): hits are judged and shown, but never sent as keys.</summary>
+    public bool Learning { get => _learning; set => _learning = value; }
+    private volatile bool _learning;
 
     private readonly KeyOutput _output;
     private readonly Hotkey _hotkey;
+    public bool HotkeyRegistered => _hotkey.Registered;
     private volatile Mapping _map = null!;
     private readonly ConcurrentQueue<string> _recordQueue = new();
     private volatile StreamWriter? _recorder;
@@ -70,7 +74,7 @@ sealed class Session : IDisposable
     {
         var keys = Profile.Keys.Where(kv => !string.IsNullOrWhiteSpace(kv.Value))
                                .ToDictionary(kv => kv.Key, kv => KeyNames.Parse(kv.Value));
-        _map = new Mapping(new DrumProcessor(Actions), keys);
+        _map = new Mapping(new DrumProcessor(Profile.ProcessorActions(Kit)), keys);
     }
 
     public IReadOnlyList<string> Summary()
@@ -100,9 +104,10 @@ sealed class Session : IDisposable
         }
 
         var map = _map; // read once: Apply may swap it from the UI thread
+        bool send = !_learning; // read once too: a hit is sent whole or not at all
         var outcomes = map.Processor.Process(m.Data1, m.Velocity, Ms(m.Ticks));
         if (UiAttached)
-            UiEvents.Enqueue(new UiEvent(m, outcomes.ToArray(), outcomes.Select(o => o.Result == HitResult.Hit && map.Keys.TryGetValue(o.Action, out var k) ? KeyNames.Name(k) : null).ToArray()));
+            UiEvents.Enqueue(new UiEvent(m, outcomes.ToArray(), outcomes.Select(o => o.Result == HitResult.Hit && send && map.Keys.TryGetValue(o.Action, out var k) ? KeyNames.Name(k) : null).ToArray()));
         if (outcomes.Count == 0)
         {
             Interlocked.Increment(ref Stats.Unmapped);
@@ -116,7 +121,7 @@ sealed class Session : IDisposable
             bool hasKey = map.Keys.TryGetValue(o.Action, out var key);
             if (o.Result == HitResult.Hit)
             {
-                if (hasKey) _output.Press(key, m.Ticks);
+                if (hasKey) { if (send) _output.Press(key, m.Ticks); }
                 else Interlocked.Increment(ref Stats.Unmapped);
             }
             if (Verbose) Log($"note {m.Data1,3} vel {m.Velocity,3}  {o.Action,-22} {o.Result}{(o.Result == HitResult.Hit && hasKey ? $" -> {KeyNames.Name(key)}" : "")}");

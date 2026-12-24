@@ -37,7 +37,7 @@ sealed class MidiSource(string? nameFilter, int? channel, Action<MidiMsg> onMess
         if (!first && Environment.TickCount64 - _lastPoll < 1000) return false;
         _lastPoll = Environment.TickCount64;
         bool changed = PollNow(log);
-        if (first && _in is null) log($"Waiting for a MIDI input matching '{nameFilter}'... (--list shows the inputs)");
+        if (first && _in is null) log($"Waiting for a MIDI input matching '{nameFilter}'. Connect the kit, or pick another input in MIDI.");
         return changed;
     }
 
@@ -46,7 +46,9 @@ sealed class MidiSource(string? nameFilter, int? channel, Action<MidiMsg> onMess
     private bool PollNow(Action<string> log)
     {
         var devices = ListDevices();
-        int index = devices.FindIndex(d => nameFilter is null || d.Contains(nameFilter, StringComparison.OrdinalIgnoreCase));
+        // The exact name first ("DDRUM" must not open "2- DDRUM" listed before it), else the first that contains it.
+        int index = devices.FindIndex(d => string.Equals(d, nameFilter, StringComparison.OrdinalIgnoreCase));
+        if (index < 0) index = devices.FindIndex(d => nameFilter is null || d.Contains(nameFilter, StringComparison.OrdinalIgnoreCase));
 
         if (_in is not null)
         {

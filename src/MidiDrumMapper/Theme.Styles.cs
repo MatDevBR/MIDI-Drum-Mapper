@@ -99,6 +99,29 @@ static partial class Theme
     </Style.Triggers>
   </Style>
 
+  <!-- Contextual help: a 14 px "i" in a 20 px target (Help.Icon). -->
+  <Style x:Key="Help" TargetType="Button">
+    <Setter Property="Foreground" Value="{{{C(Muted)}}}"/>
+    <Setter Property="Width" Value="20"/>
+    <Setter Property="Height" Value="20"/>
+    <Setter Property="Cursor" Value="Help"/>
+    <Setter Property="FocusVisualStyle" Value="{StaticResource FocusRing}"/>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="Button">
+          <Grid Background="Transparent">
+            <Ellipse Width="14" Height="14" Stroke="{TemplateBinding Foreground}" StrokeThickness="1.2"/>
+            <Path Width="14" Height="14" HorizontalAlignment="Center" VerticalAlignment="Center" Data="M7,6.2 L7,10.4 M7,3.6 L7,4.4" Stroke="{TemplateBinding Foreground}" StrokeThickness="1.5"/>
+          </Grid>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+    <Style.Triggers>
+      <Trigger Property="IsMouseOver" Value="True"><Setter Property="Foreground" Value="{{{C(Fg)}}}"/></Trigger>
+      <Trigger Property="IsKeyboardFocused" Value="True"><Setter Property="Foreground" Value="{{{C(Fg)}}}"/></Trigger>
+    </Style.Triggers>
+  </Style>
+
   <!-- Page tabs: text with a 2 px accent underline when checked. -->
   <Style x:Key="Tab" TargetType="RadioButton">
     <Setter Property="Foreground" Value="{{{C(Fg2)}}}"/>
@@ -121,6 +144,41 @@ static partial class Theme
               <Setter Property="FontWeight" Value="SemiBold"/>
             </Trigger>
             <Trigger Property="IsMouseOver" Value="True"><Setter Property="Foreground" Value="{{{C(Fg)}}}"/></Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <!-- Setup choices (MIDI input rows, mode cards, profiles): a Surface1 box with a radio ring; accent frame when chosen.
+       Disabled: no ring, so nothing looks pickable; the text keeps its contrast. -->
+  <Style x:Key="Choice" TargetType="RadioButton">
+    <Setter Property="Foreground" Value="{{{C(Fg)}}}"/>
+    <Setter Property="FontSize" Value="13"/>
+    <Setter Property="Padding" Value="12,0,12,0"/>
+    <Setter Property="VerticalContentAlignment" Value="Center"/>
+    <Setter Property="Cursor" Value="Hand"/>
+    <Setter Property="FocusVisualStyle" Value="{StaticResource FocusRing}"/>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="RadioButton">
+          <Border x:Name="Box" Background="{{{C(Surface1)}}}" BorderBrush="Transparent" BorderThickness="1" CornerRadius="4" Padding="{TemplateBinding Padding}" SnapsToDevicePixels="True">
+            <DockPanel>
+              <Grid DockPanel.Dock="Left" Width="14" Height="14" Margin="0,0,10,0" VerticalAlignment="{TemplateBinding VerticalContentAlignment}">
+                <Ellipse x:Name="Ring" Stroke="{{{C(DividerStrong)}}}" StrokeThickness="1.5"/>
+                <Ellipse x:Name="Dot" Width="6" Height="6" Fill="{{{C(Accent)}}}" Visibility="Hidden"/>
+              </Grid>
+              <ContentPresenter VerticalAlignment="{TemplateBinding VerticalContentAlignment}" RecognizesAccessKey="False"/>
+            </DockPanel>
+          </Border>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Box" Property="Background" Value="{{{C(Surface2)}}}"/></Trigger>
+            <Trigger Property="IsChecked" Value="True">
+              <Setter TargetName="Box" Property="BorderBrush" Value="{{{C(Accent)}}}"/>
+              <Setter TargetName="Ring" Property="Stroke" Value="{{{C(Accent)}}}"/>
+              <Setter TargetName="Dot" Property="Visibility" Value="Visible"/>
+            </Trigger>
+            <Trigger Property="IsEnabled" Value="False"><Setter TargetName="Ring" Property="Visibility" Value="Hidden"/></Trigger>
           </ControlTemplate.Triggers>
         </ControlTemplate>
       </Setter.Value>
@@ -329,6 +387,38 @@ static partial class Theme
           <ControlTemplate.Triggers>
             <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Row" Property="Background" Value="{{{C(Surface1)}}}"/></Trigger>
             <Trigger Property="IsSelected" Value="True"><Setter TargetName="Row" Property="Background" Value="{{{C(Surface3)}}}"/></Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <!-- Context menu (profile menu): graphite popup like the ComboBox, rows highlight in Surface3. -->
+  <Style TargetType="ContextMenu">
+    <Setter Property="Foreground" Value="{{{C(Fg)}}}"/>
+    <Setter Property="FontSize" Value="13"/>
+    <Setter Property="HasDropShadow" Value="False"/>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="ContextMenu">
+          <Border Background="{{{C(Surface1)}}}" BorderBrush="{{{C(DividerStrong)}}}" BorderThickness="1" CornerRadius="4" Padding="3">
+            <ItemsPresenter KeyboardNavigation.DirectionalNavigation="Cycle"/>
+          </Border>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+  <Style TargetType="MenuItem">
+    <Setter Property="Foreground" Value="{{{C(Fg)}}}"/>
+    <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="MenuItem">
+          <Border x:Name="Row" Background="Transparent" CornerRadius="3" Padding="10,5,24,5" MinWidth="150">
+            <ContentPresenter ContentSource="Header" RecognizesAccessKey="False"/>
+          </Border>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsHighlighted" Value="True"><Setter TargetName="Row" Property="Background" Value="{{{C(Surface3)}}}"/></Trigger>
           </ControlTemplate.Triggers>
         </ControlTemplate>
       </Setter.Value>
