@@ -5,13 +5,13 @@
 **Play Guitar Hero, Rock Band and other keyboard-controlled rhythm games on your PC with an electronic drum kit.**
 
 MIDI Drum Mapper is a free Windows app that turns each hit on a MIDI drum kit into a key press. Many games can play the
-drums from a keyboard but don't recognize a MIDI kit. This app sits in between: choose a game mode, hit your pads to check
-them, and play.
+drums from a keyboard but don't recognize a MIDI kit. This app sits in between: hit your pads to check them, set your game
+to play the drums from the keyboard, and play.
 
 **[Download the latest version](https://github.com/MatDevBR/MIDI-Drum-Mapper/releases/latest)** ·
 [User guide](docs/GUIDE.md) · [Report a problem](https://github.com/MatDevBR/MIDI-Drum-Mapper/issues)
 
-![Mapping screen: the drum kit, the last hit and the key each lane sends to the game](docs/images/en/mapping.png)
+![Animation of the Mapping screen: each hit lights up a pad, shows its strength and lights the lane and key it plays; a hit that is too weak turns red and isn't sent](docs/images/en/demo.gif)
 
 ## Why not a generic MIDI-to-keyboard converter?
 
@@ -45,9 +45,9 @@ The **Guitar Hero — 4 Lanes** mode has been tested too, and it works.
 
 ### May work, not tested
 
-- **Recompiled ports of Guitar Hero: Smash Hits, Guitar Hero: Van Halen and Band Hero.** They are
-  [listed as supporting drum kits](https://heldgames.com/guides/guitar-hero-recompiled-pc-ports), but that source doesn't
-  say whether the drums can be played from the keyboard. Check the port's settings first.
+- **Recompiled ports of [Guitar Hero: Smash Hits](https://github.com/ElGuslml/GHSmashHRecomp),
+  [Guitar Hero: Van Halen](https://github.com/ElGuslml/GHVanHRecomp) and [Band Hero](https://github.com/ElGuslml/BandHRecomp).** Their
+  launchers can also use the keyboard as a drum kit, but they haven't been tried with this app.
 - **Any other game with up to five drum lanes plus kick** that reads them from the keyboard. Choose the mode with the same
   number of lanes and change the keys to match the game.
 
@@ -87,10 +87,22 @@ file from the page above, click **More info**, then **Run anyway**. You can also
 
    ![Test your pads: four of six lanes tested, with a check mark on each](docs/images/en/setup-test.png)
 
-4. **Play.** Click into your game and press **Ctrl+Shift+F12** to start sending keys. Press it again to stop.
+4. **Set your game to keyboard drums.** The game sees key presses, not your drum kit, so it must treat the keyboard as
+   drums. In the game's launcher, before you start the game:
+   - Open **Controls** and select **Keyboard and mouse**.
+   - Turn on **Play with keyboard and mouse**.
+   - Set **Instrument** to **Drums**.
+   - In Guitar Hero, set **Drum kit** to the number of lanes you picked in step 2: **5 lanes · Guitar Hero** or
+     **4 lanes · Rock Band**. Rock Band 2 doesn't have this option.
+
+   The launcher's default drum keys are the same as the app's, so there is usually nothing else to change. See
+   [Set up your game](docs/GUIDE.md#set-up-your-game) for the details.
+
+5. **Play.** Press **PLAY** in the launcher, click into the game and press **Ctrl+Shift+F12** to start sending keys. Press it
+   again to stop.
 
 Next time, the app opens straight into your last profile. The [user guide](docs/GUIDE.md) covers the pad layout, profiles,
-fine-tuning and troubleshooting.
+fine-tuning and [what to check if the game doesn't respond](docs/GUIDE.md#troubleshooting).
 
 ## Good to know
 

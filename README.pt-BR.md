@@ -5,13 +5,13 @@
 **Jogue Guitar Hero, Rock Band e outros jogos de ritmo controlados pelo teclado com uma bateria eletrônica no PC.**
 
 O MIDI Drum Mapper é um programa gratuito para Windows que transforma cada batida de uma bateria MIDI em uma tecla. Muitos
-jogos permitem tocar a bateria pelo teclado, mas não reconhecem uma bateria MIDI. O programa faz essa ponte: escolha o modo do
-jogo, bata nos pads para conferir e jogue.
+jogos permitem tocar a bateria pelo teclado, mas não reconhecem uma bateria MIDI. O programa faz essa ponte: bata nos pads para
+conferir, configure o jogo para tocar a bateria pelo teclado e jogue.
 
 **[Baixar a versão mais recente](https://github.com/MatDevBR/MIDI-Drum-Mapper/releases/latest)** ·
 [Guia de uso](docs/GUIDE.pt-BR.md) · [Relatar um problema](https://github.com/MatDevBR/MIDI-Drum-Mapper/issues)
 
-![Tela Mapeamento: a bateria, a última batida e a tecla que cada lane envia para o jogo](docs/images/pt-BR/mapping.png)
+![Animação da tela Mapeamento: cada batida acende um pad, mostra a força e acende a lane e a tecla que ela toca; uma batida fraca demais fica vermelha e não é enviada](docs/images/pt-BR/demo.gif)
 
 ## Por que não usar um conversor comum de MIDI para teclado?
 
@@ -45,9 +45,9 @@ O modo **Guitar Hero — 4 Lanes** também foi testado e funciona.
 
 ### Podem funcionar, sem teste
 
-- **Ports recompilados de Guitar Hero: Smash Hits, Guitar Hero: Van Halen e Band Hero.** Eles
-  [constam como compatíveis com bateria](https://heldgames.com/guides/guitar-hero-recompiled-pc-ports), mas essa fonte não diz
-  se dá para tocar a bateria pelo teclado. Confira antes nas configurações do port.
+- **Ports recompilados de [Guitar Hero: Smash Hits](https://github.com/ElGuslml/GHSmashHRecomp),
+  [Guitar Hero: Van Halen](https://github.com/ElGuslml/GHVanHRecomp) e [Band Hero](https://github.com/ElGuslml/BandHRecomp).** Os
+  launchers deles também permitem usar o teclado como bateria, mas ainda não foram testados com este programa.
 - **Qualquer outro jogo com até cinco lanes de bateria mais o bumbo** que leia a bateria pelo teclado. Escolha o modo com o
   mesmo número de lanes e troque as teclas pelas do jogo.
 
@@ -89,10 +89,22 @@ vez. Se você baixou o arquivo da página acima, clique em **Mais informações*
 
    ![Teste os pads: quatro de seis lanes testadas, cada uma com um sinal de confirmação](docs/images/pt-BR/setup-test.png)
 
-4. **Jogue.** Clique no jogo e aperte **Ctrl+Shift+F12** para começar a enviar as teclas. Aperte de novo para parar.
+4. **Configure o jogo para bateria no teclado.** O jogo recebe teclas, não a sua bateria, então ele precisa tratar o teclado
+   como bateria. No launcher do jogo, antes de abrir o jogo (os nomes ficam em inglês):
+   - Abra **Controls** e selecione **Keyboard and mouse**.
+   - Ligue **Play with keyboard and mouse**.
+   - Em **Instrument**, escolha **Drums**.
+   - No Guitar Hero, escolha em **Drum kit** o número de lanes do passo 2: **5 lanes · Guitar Hero** ou
+     **4 lanes · Rock Band**. O Rock Band 2 não tem essa opção.
+
+   As teclas padrão de bateria do launcher são as mesmas do programa, então em geral não é preciso mudar mais nada. Veja os
+   detalhes em [Configurar o jogo](docs/GUIDE.pt-BR.md#configurar-o-jogo).
+
+5. **Jogue.** Aperte **PLAY** no launcher, clique no jogo e aperte **Ctrl+Shift+F12** para começar a enviar as teclas. Aperte
+   de novo para parar.
 
 Da próxima vez, o programa abre direto no último perfil. O [guia de uso](docs/GUIDE.pt-BR.md) explica a disposição dos pads, os
-perfis, o ajuste fino e a solução de problemas.
+perfis, o ajuste fino e [o que conferir se o jogo não responder](docs/GUIDE.pt-BR.md#solução-de-problemas).
 
 ## Bom saber
 

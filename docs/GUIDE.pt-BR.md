@@ -3,6 +3,7 @@
 [English](GUIDE.md) · **Português (Brasil)** · [Voltar ao README](../README.pt-BR.md)
 
 - [Configurar a bateria](#configurar-a-bateria)
+- [Configurar o jogo](#configurar-o-jogo)
 - [Qual pad toca em qual lane](#qual-pad-toca-em-qual-lane)
 - [Star Power e Overdrive](#star-power-e-overdrive)
 - [Perfis e baterias](#perfis-e-baterias)
@@ -53,9 +54,60 @@ A sugestão vem das notas que a sua bateria já usa (`DA SUA BATERIA`) ou, sem e
 A lane ganha um ✓ quando uma batida chega nela. A saída fica desligada durante o teste. Clique em **Salvar e concluir** quando
 terminar ou em **Concluir depois** para continuar na próxima vez que abrir esse perfil.
 
+## Configurar o jogo
+
+O MIDI Drum Mapper envia teclas. O jogo nunca vê a sua bateria, só um teclado, então ele precisa estar configurado para tocar a
+bateria pelo teclado. Você faz isso uma vez em cada jogo.
+
+Estes passos são para os ports recompilados com os quais o programa foi testado. Os launchers não são todos iguais na aparência,
+mas as opções têm os mesmos nomes. Eles não têm versão em português, por isso os nomes aparecem aqui em inglês. Faça isso antes
+de abrir o jogo: o launcher salva cada mudança na hora e aplica quando você aperta **PLAY**.
+
+### Guitar Hero
+
+Para [Warriors of Rock](https://github.com/ElGuslml/GHWoR-Ultimate-Edition),
+[Guitar Hero 5](https://github.com/ElGuslml/GH5Recomp) e [Metallica](https://github.com/ElGuslml/GHMetalRecomp):
+
+1. Abra o launcher do jogo e vá em **Controls**.
+2. Selecione **Keyboard and mouse**.
+3. Ligue **Play with keyboard and mouse**. O launcher marca essa opção como "Experimental". Isso é normal.
+4. Em **Instrument**, escolha **Drums**. A opção **Drum kit** aparece.
+5. Em **Drum kit**, escolha o número de lanes do seu perfil, como na [tabela abaixo](#quais-modos-combinam).
+6. [Confira as teclas](#conferir-as-teclas).
+
+### Rock Band 2
+
+No [Rock Band 2](https://github.com/ElGuslml/RB2Recomp), siga os passos 1 a 4 acima e confira as teclas. Não procure a opção
+**Drum kit**, porque ela não existe ali: o jogo sempre tem quatro lanes de bateria.
+
+### Quais modos combinam
+
+| Jogo | Modo no MIDI Drum Mapper | **Drum kit** no launcher |
+|---|---|---|
+| Guitar Hero: Warriors of Rock, 5 e Metallica | Guitar Hero — 5 Lanes | **5 lanes · Guitar Hero** |
+| Guitar Hero: Warriors of Rock, 5 e Metallica | Guitar Hero — 4 Lanes | **4 lanes · Rock Band** |
+| Rock Band 2 | Rock Band — 4 Lanes | Não tem essa opção |
+
+Em um Guitar Hero, **4 lanes · Rock Band** é só o nome que o launcher dá para quatro lanes. Use com **Guitar Hero — 4 Lanes**.
+
+### Conferir as teclas
+
+As teclas padrão de bateria dos launchers são as mesmas [teclas padrão do programa](#2-jogo). Se você nunca mudou nenhuma das
+duas, elas já combinam.
+
+Se forem diferentes, mude um dos lados. No programa, clique na tecla da lane em **Mapeamento** e aperte a nova. No launcher,
+escolha o pad na lista de **Keyboard and mouse** e aperte a nova tecla.
+
+### Outros jogos
+
+Procure nas configurações de controle do jogo um jeito de tocar a bateria pelo teclado. Se não houver, este programa não resolve
+para esse jogo. Se houver, use o modo com o mesmo número de lanes e deixe as teclas iguais.
+
 ### Jogar
 
-Abra o jogo e clique nele. **Ctrl+Shift+F12** liga e desliga a saída, mesmo de dentro do jogo.
+1. Aperte **PLAY** no launcher e clique no jogo.
+2. Aperte **Ctrl+Shift+F12** para ligar a saída. Funciona de dentro do jogo, e apertar de novo desliga.
+3. Escolha uma música. Nos menus desses ports, as setas movem, a tecla da lane verde confirma e a da lane vermelha volta.
 
 ## Qual pad toca em qual lane
 
@@ -107,6 +159,8 @@ O desenho acende a cada batida. **SINAL** mostra a última: nota, pad, resultado
 teclas. Cada linha abaixo é uma nota, com a força da última batida, **Força mínima**, **Debounce** e **Trocar**, que substitui a
 nota pela do próximo pad em que você bater.
 
+![Tela Mapeamento: a bateria, a última batida e a tecla que cada lane envia para o jogo](images/pt-BR/mapping.png)
+
 ### Monitor
 
 As últimas 500 mensagens MIDI e o que aconteceu com cada uma: `BATIDA → F`, `fraca`, `debounce`, `soltou`.
@@ -133,7 +187,7 @@ qualquer forma, e essa tela nunca abre sozinha.
 | Batidas leves não contam | Diminua a **Força mínima** |
 | Uma batida conta duas vezes | Aumente o **Debounce** |
 | Batidas rápidas no mesmo pad se perdem | Diminua o **Debounce** e o **Hold** |
-| O programa mostra a batida, mas o jogo não vê | Aumente o **Hold** |
+| O programa mostra todas as batidas, mas o jogo perde algumas | Aumente o **Hold** |
 
 - O **Hold** precisa durar pelo menos um quadro do jogo, senão o jogo pode não ver a tecla: 17 ms a 60 FPS, 7 ms a 144 FPS. Deixe
   menor ou igual ao debounce para duas batidas no mesmo pad não se sobreporem. Comece com 25 ms.
@@ -150,9 +204,20 @@ qualquer forma, e essa tela nunca abre sozinha.
 
 - **A bateria não aparece ou aparece como em uso.** Confira o cabo USB e se a bateria está ligada. Feche o YARG, programas de
   música e qualquer outro que use a bateria: o Windows pode dar uma entrada MIDI a um programa só.
-- **Os pads acendem no programa, mas nada acontece no jogo.** Confira se a saída está ligada, se a janela do jogo está na frente e
-  se as teclas são as mesmas das configurações do jogo. Se o jogo roda como administrador, rode o MIDI Drum Mapper como
-  administrador também; senão, **Falhas de envio** aumenta no Diagnóstico.
+- **Os pads acendem no programa, mas nada acontece no jogo.** Confira, nesta ordem:
+  1. A saída está ligada: o botão no alto à esquerda mostra **SAÍDA LIGADA**.
+  2. A janela do jogo está na frente. Clique nela.
+  3. O teclado está ligado no launcher do jogo: **Controls**, **Keyboard and mouse**, **Play with keyboard and mouse**.
+  4. **Instrument** está em **Drums** nessa mesma página.
+  5. No Guitar Hero, **Drum kit** tem [o mesmo número de lanes](#quais-modos-combinam) do seu perfil.
+  6. [As teclas são as mesmas](#conferir-as-teclas) no programa e no launcher.
+  7. Se o jogo roda como administrador, o MIDI Drum Mapper também. Senão, **Falhas de envio** aumenta no Diagnóstico.
+
+  Se você mudou algo no launcher, feche o jogo e aperte **PLAY** de novo.
+- **A cor errada toca, ou o jogo mostra outro número de lanes.** As lanes do launcher e do seu perfil
+  [não combinam](#quais-modos-combinam): com as teclas padrão, K é laranja em cinco lanes e verde em quatro. Se você escolheu
+  cinco lanes e o jogo ainda mostra quatro, atualize o jogo: versões antigas desses ports tinham esse problema. No Warriors of
+  Rock, músicas personalizadas feitas para quatro lanes sempre mostram quatro.
 - **Funciona no Bloco de Notas, mas não no jogo.** Alguns jogos ignoram teclas simuladas. O programa não contorna anti-cheat nem
   proteção de entrada.
 - **Ctrl+Shift+F12 não faz nada.** Outro programa pode estar usando esse atalho. Clique em **SAÍDA DESLIGADA** no programa e depois

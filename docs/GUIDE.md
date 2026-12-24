@@ -3,6 +3,7 @@
 **English** · [Português (Brasil)](GUIDE.pt-BR.md) · [Back to the README](../README.md)
 
 - [Set up your kit](#set-up-your-kit)
+- [Set up your game](#set-up-your-game)
 - [Which pad plays which lane](#which-pad-plays-which-lane)
 - [Star Power and Overdrive](#star-power-and-overdrive)
 - [Profiles and drum kits](#profiles-and-drum-kits)
@@ -53,9 +54,60 @@ suggestion comes from the notes your kit already uses (`FROM YOUR KIT`) or, with
 A lane gets a ✓ when a hit reaches it. Output stays off during the test. Click **Save & Finish** when you're done, or
 **Finish later** to continue the next time you open this profile.
 
+## Set up your game
+
+MIDI Drum Mapper sends key presses. The game never sees your drum kit, only a keyboard, so it has to be set to play the drums
+from the keyboard. You do this once for each game.
+
+These steps are for the recompiled PC ports the app was tested with. Their launchers don't all look the same, but the options
+have the same names. Do this before you start the game: the launcher saves each change right away and applies it when you
+press **PLAY**.
+
+### Guitar Hero
+
+For [Warriors of Rock](https://github.com/ElGuslml/GHWoR-Ultimate-Edition),
+[Guitar Hero 5](https://github.com/ElGuslml/GH5Recomp) and [Metallica](https://github.com/ElGuslml/GHMetalRecomp):
+
+1. Open the game's launcher and go to **Controls**.
+2. Select **Keyboard and mouse**.
+3. Turn on **Play with keyboard and mouse**. The launcher labels it "Experimental". That's normal.
+4. Set **Instrument** to **Drums**. The **Drum kit** option appears.
+5. Set **Drum kit** to the number of lanes of your profile, as in the [table below](#which-modes-go-together).
+6. [Check the keys](#check-the-keys).
+
+### Rock Band 2
+
+In [Rock Band 2](https://github.com/ElGuslml/RB2Recomp), follow steps 1 to 4 above, then check the keys. There is no **Drum kit**
+option to look for: the game always has four drum lanes.
+
+### Which modes go together
+
+| Game | Mode in MIDI Drum Mapper | **Drum kit** in the launcher |
+|---|---|---|
+| Guitar Hero: Warriors of Rock, 5 and Metallica | Guitar Hero — 5 Lanes | **5 lanes · Guitar Hero** |
+| Guitar Hero: Warriors of Rock, 5 and Metallica | Guitar Hero — 4 Lanes | **4 lanes · Rock Band** |
+| Rock Band 2 | Rock Band — 4 Lanes | No such option |
+
+In a Guitar Hero game, **4 lanes · Rock Band** is only the launcher's name for four lanes. Use it with **Guitar Hero — 4 Lanes**.
+
+### Check the keys
+
+The launchers' default drum keys are the same as the [app's default keys](#2-game). If you never changed either one, they
+already match.
+
+If they differ, change one side. In the app, click the lane's key in **Mapping** and press the new one. In the launcher, choose
+the pad in the list under **Keyboard and mouse** and press the new key.
+
+### Other games
+
+Look in the game's control settings for a way to play the drums from the keyboard. Without one, this app can't help with that
+game. If there is one, use the mode with the same number of lanes and make the keys match.
+
 ### Play
 
-Open the game and click into it. **Ctrl+Shift+F12** turns output on and off, even from inside the game.
+1. Press **PLAY** in the launcher and click into the game.
+2. Press **Ctrl+Shift+F12** to turn output on. It works from inside the game, and pressing it again turns output off.
+3. Pick a song. In the menus of these ports, the arrow keys move, the green lane's key selects and the red lane's key goes back.
 
 ## Which pad plays which lane
 
@@ -108,6 +160,8 @@ The drawing lights up with each hit. **SIGNAL** shows the last one: note, pad, r
 and their keys. Each row below is one note, with the strength of its last hit, **Min velocity**, **Debounce** and
 **Re-learn**, which replaces the note with the next pad you hit.
 
+![Mapping screen: the drum kit, the last hit and the key each lane sends to the game](images/en/mapping.png)
+
 ### Monitor
 
 The last 500 MIDI messages and what happened to each one: `HIT → F`, `too weak`, `debounce`, `release`.
@@ -134,7 +188,7 @@ either way, and this screen never opens on its own.
 | Soft hits don't count | Lower **Min velocity** |
 | One hit counts twice | Raise **Debounce** |
 | Fast hits on one pad go missing | Lower **Debounce** and **Hold** |
-| The app shows the hit but the game misses it | Raise **Hold** |
+| The app shows every hit but the game misses some | Raise **Hold** |
 
 - **Hold** must last at least one game frame, or the game may never see the key: 17 ms at 60 FPS, 7 ms at 144 FPS. Keep it at or
   below the debounce so two hits on the same pad don't overlap. Start with 25 ms.
@@ -149,9 +203,20 @@ either way, and this screen never opens on its own.
 
 - **The kit doesn't appear, or shows as in use.** Check the USB cable and that the kit is on. Close YARG, music software and
   anything else that uses the kit: Windows may give a MIDI input to one program only.
-- **Pads light up in the app, but nothing happens in the game.** Check that output is on, that the game's window is in front and
-  that the keys match the game's settings. If the game runs as administrator, run MIDI Drum Mapper as administrator too;
-  otherwise **Send failures** goes up in Diagnostics.
+- **Pads light up in the app, but nothing happens in the game.** Check, in this order:
+  1. Output is on: the button at the top left says **OUTPUT ON**.
+  2. The game's window is in front. Click into it.
+  3. The keyboard is on in the game's launcher: **Controls**, **Keyboard and mouse**, **Play with keyboard and mouse**.
+  4. **Instrument** is set to **Drums** on that same page.
+  5. In Guitar Hero, **Drum kit** has [the same number of lanes](#which-modes-go-together) as your profile.
+  6. [The keys are the same](#check-the-keys) in the app and in the launcher.
+  7. If the game runs as administrator, MIDI Drum Mapper does too. Otherwise **Send failures** goes up in Diagnostics.
+
+  If you changed something in the launcher, close the game and press **PLAY** again.
+- **The wrong color plays, or the game shows a different number of lanes.** The lanes in the launcher and in your profile
+  [don't match](#which-modes-go-together): with the default keys, K is orange in five lanes and green in four. If you chose five
+  lanes and the game still shows four, update the game: early versions of these ports had that problem. In Warriors of Rock,
+  custom songs made for four lanes always show four.
 - **It works in Notepad but not in the game.** Some games ignore simulated keys. The app doesn't bypass anti-cheat or input
   protection.
 - **Ctrl+Shift+F12 does nothing.** Another program may be using it. Click **OUTPUT OFF** in the app, then click into the game.
